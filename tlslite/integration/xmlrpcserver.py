@@ -29,12 +29,7 @@ class TLSXMLRPCRequestHandler(SimpleXMLRPCRequestHandler):
 
     def do_POST(self):
         """Handle the HTTPS POST request."""
-        SimpleXMLRPCRequestHandler.do_POST(self)
-        try:
-            # shut down the connection
-            self.connection.shutdown()
-        except:
-            pass
+        pass
 
 
 class TLSXMLRPCServer(TLSSocketServerMixIn,

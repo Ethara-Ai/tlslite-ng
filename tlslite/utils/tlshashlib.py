@@ -13,17 +13,14 @@ import hashlib
 
 def _fipsFunction(func, *args, **kwargs):
     """Make hash function support FIPS mode."""
-    try:
-        return func(*args, **kwargs)
-    except ValueError:
-        return func(*args, usedforsecurity=False, **kwargs)
+    pass
 
 
 # redefining the function is exactly what we intend to do
 # pylint: disable=function-redefined
 def md5(*args, **kwargs):
     """MD5 constructor that works in FIPS mode."""
-    return _fipsFunction(hashlib.md5, *args, **kwargs)
+    pass
 
 
 def new(*args, **kwargs):

@@ -23,19 +23,7 @@ class Python_RC4(RC4):
         self.j = 0
 
     def encrypt(self, plaintextBytes):
-        ciphertextBytes = plaintextBytes[:]
-        S = self.S
-        i = self.i
-        j = self.j
-        for x in range(len(ciphertextBytes)):
-            i = (i + 1) % 256
-            j = (j + S[i]) % 256
-            S[i], S[j] = S[j], S[i]
-            t = (S[i] + S[j]) % 256
-            ciphertextBytes[x] ^= S[t]
-        self.i = i
-        self.j = j
-        return ciphertextBytes
+        pass
 
     def decrypt(self, ciphertext):
-        return self.encrypt(ciphertext)
+        pass

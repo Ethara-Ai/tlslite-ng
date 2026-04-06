@@ -25,36 +25,12 @@ class ChaCha(object):
     @staticmethod
     def rotl32(v, c):
         """Rotate left a 32 bit integer v by c bits"""
-        return ((v << c) & 0xffffffff) | (v >> (32 - c))
+        pass
 
     @staticmethod
     def quarter_round(x, a, b, c, d):
         """Perform a ChaCha quarter round"""
-        xa = x[a]
-        xb = x[b]
-        xc = x[c]
-        xd = x[d]
-
-        xa = (xa + xb) & 0xffffffff
-        xd = xd ^ xa
-        xd = ((xd << 16) & 0xffffffff | (xd >> 16))
-
-        xc = (xc + xd) & 0xffffffff
-        xb = xb ^ xc
-        xb = ((xb << 12) & 0xffffffff | (xb >> 20))
-
-        xa = (xa + xb) & 0xffffffff
-        xd = xd ^ xa
-        xd = ((xd << 8) & 0xffffffff | (xd >> 24))
-
-        xc = (xc + xd) & 0xffffffff
-        xb = xb ^ xc
-        xb = ((xb << 7) & 0xffffffff | (xb >> 25))
-
-        x[a] = xa
-        x[b] = xb
-        x[c] = xc
-        x[d] = xd
+        pass
 
     _round_mixup_box = [(0, 4, 8, 12),
                         (1, 5, 9, 13),
@@ -68,59 +44,22 @@ class ChaCha(object):
     @classmethod
     def double_round(cls, x):
         """Perform two rounds of ChaCha cipher"""
-        for a, b, c, d in cls._round_mixup_box:
-            xa = x[a]
-            xb = x[b]
-            xc = x[c]
-            xd = x[d]
-
-            xa = (xa + xb) & 0xffffffff
-            xd = xd ^ xa
-            xd = ((xd << 16) & 0xffffffff | (xd >> 16))
-
-            xc = (xc + xd) & 0xffffffff
-            xb = xb ^ xc
-            xb = ((xb << 12) & 0xffffffff | (xb >> 20))
-
-            xa = (xa + xb) & 0xffffffff
-            xd = xd ^ xa
-            xd = ((xd << 8) & 0xffffffff | (xd >> 24))
-
-            xc = (xc + xd) & 0xffffffff
-            xb = xb ^ xc
-            xb = ((xb << 7) & 0xffffffff | (xb >> 25))
-
-            x[a] = xa
-            x[b] = xb
-            x[c] = xc
-            x[d] = xd
+        pass
 
     @staticmethod
     def chacha_block(key, counter, nonce, rounds):
         """Generate a state of a single block"""
-        state = ChaCha.constants + key + [counter] + nonce
-
-        working_state = state[:]
-        dbl_round = ChaCha.double_round
-        for _ in range(0, rounds // 2):
-            dbl_round(working_state)
-
-        return [(st + wrkSt) & 0xffffffff for st, wrkSt
-                in izip(state, working_state)]
+        pass
 
     @staticmethod
     def word_to_bytearray(state):
         """Convert state to little endian bytestream"""
-        return bytearray(struct.pack('<LLLLLLLLLLLLLLLL', *state))
+        pass
 
     @staticmethod
     def _bytearray_to_words(data):
         """Convert a bytearray to array of word sized ints"""
-        ret = []
-        for i in range(0, len(data)//4):
-            ret.extend(struct.unpack('<L',
-                                     compat26Str(data[i*4:(i+1)*4])))
-        return ret
+        pass
 
     def __init__(self, key, nonce, counter=0, rounds=20):
         """Set the initial state for the ChaCha cipher"""
@@ -139,19 +78,8 @@ class ChaCha(object):
 
     def encrypt(self, plaintext):
         """Encrypt the data"""
-        encrypted_message = bytearray()
-        for i, block in enumerate(plaintext[i:i+64] for i
-                                  in range(0, len(plaintext), 64)):
-            key_stream = ChaCha.chacha_block(self.key,
-                                             self.counter + i,
-                                             self.nonce,
-                                             self.rounds)
-            key_stream = ChaCha.word_to_bytearray(key_stream)
-            encrypted_message += bytearray(x ^ y for x, y
-                                           in izip(key_stream, block))
-
-        return encrypted_message
+        pass
 
     def decrypt(self, ciphertext):
         """Decrypt the data"""
-        return self.encrypt(ciphertext)
+        pass

@@ -30,17 +30,17 @@ if ML_DSA_AVAILABLE:
             return len(self.public_key)
 
         def hasPrivateKey(self):
-            return bool(self.private_key)
+            pass
 
         def acceptsPassword(self):
-            return False
+            pass
 
         @staticmethod
         def generate(bits):
             raise NotImplementedError()
 
         def _hashAndSign(self, data):
-            return self.mldsa.sign(self.private_key, data)
+            pass
 
         def _hashAndVerify(self, signature, data):
-            return self.mldsa.verify(self.public_key, data, signature)
+            pass

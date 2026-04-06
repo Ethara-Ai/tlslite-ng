@@ -12,5 +12,5 @@ if pycryptoLoaded:
     def new(key):
         cipher = Crypto.Cipher.AES.new(bytes(key))
         def encrypt(plaintext):
-            return bytearray(cipher.encrypt(bytes(plaintext)))
+            pass
         return AESGCM(key, "pycrypto", encrypt)

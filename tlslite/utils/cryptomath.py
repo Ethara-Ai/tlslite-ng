@@ -101,9 +101,7 @@ import zlib
 assert len(zlib.compress(os.urandom(1000))) > 900
 
 def getRandomBytes(howMany):
-    b = bytearray(os.urandom(howMany))
-    assert(len(b) == howMany)
-    return b
+    pass
 
 prngName = "os.urandom"
 
@@ -113,44 +111,34 @@ prngName = "os.urandom"
 
 def MD5(b):
     """Return a MD5 digest of data"""
-    return secureHash(b, 'md5')
+    pass
 
 def SHA1(b):
     """Return a SHA1 digest of data"""
-    return secureHash(b, 'sha1')
+    pass
 
 def secureHash(data, algorithm):
     """Return a digest of `data` using `algorithm`"""
-    hashInstance = hashlib.new(algorithm)
-    hashInstance.update(compat26Str(data))
-    return bytearray(hashInstance.digest())
+    pass
 
 def secureHMAC(k, b, algorithm):
     """Return a HMAC using `b` and `k` using `algorithm`"""
-    k = compatHMAC(k)
-    b = compatHMAC(b)
-    return bytearray(hmac.new(k, b, getattr(hashlib, algorithm)).digest())
+    pass
 
 def HMAC_MD5(k, b):
-    return secureHMAC(k, b, 'md5')
+    pass
 
 def HMAC_SHA1(k, b):
-    return secureHMAC(k, b, 'sha1')
+    pass
 
 def HMAC_SHA256(k, b):
-    return secureHMAC(k, b, 'sha256')
+    pass
 
 def HMAC_SHA384(k, b):
-    return secureHMAC(k, b, 'sha384')
+    pass
 
 def HKDF_expand(PRK, info, L, algorithm):
-    N = divceil(L, getattr(hashlib, algorithm)().digest_size)
-    T = bytearray()
-    Titer = bytearray()
-    for x in range(1, N+2):
-        T += Titer
-        Titer = secureHMAC(PRK, Titer + info + bytearray([x]), algorithm)
-    return T[:L]
+    pass
 
 def HKDF_expand_label(secret, label, hashValue, length, algorithm):
     """
@@ -165,12 +153,7 @@ def HKDF_expand_label(secret, label, hashValue, length, algorithm):
         basis of the HKDF
     :rtype: bytearray
     """
-    hkdfLabel = Writer()
-    hkdfLabel.addTwo(length)
-    hkdfLabel.addVarSeq(bytearray(b"tls13 ") + label, 1, 1)
-    hkdfLabel.addVarSeq(hashValue, 1, 1)
-
-    return HKDF_expand(secret, hkdfLabel.bytes, length, algorithm)
+    pass
 
 def derive_secret(secret, label, handshake_hashes, algorithm):
     """
@@ -186,13 +169,7 @@ def derive_secret(secret, label, handshake_hashes, algorithm):
         be generated
     :rtype: bytearray
     """
-    if handshake_hashes is None:
-        hs_hash = secureHash(bytearray(b''), algorithm)
-    else:
-        hs_hash = handshake_hashes.digest(algorithm)
-    return HKDF_expand_label(secret, label, hs_hash,
-                             getattr(hashlib, algorithm)().digest_size,
-                             algorithm)
+    pass
 
 # **************************************************************************
 # Converter Functions
@@ -204,7 +181,7 @@ def bytesToNumber(b, endian="big"):
 
     By default assumes big-endian encoding of the number.
     """
-    return bytes_to_int(b, endian)
+    pass
 
 
 def numberToByteArray(n, howManyBytes=None, endian="big"):
@@ -227,26 +204,11 @@ def numberToByteArray(n, howManyBytes=None, endian="big"):
 
 def mpiToNumber(mpi):
     """Convert a MPI (OpenSSL bignum string) to an integer."""
-    byte = bytearray(mpi)
-    if byte[4] & 0x80:
-        raise ValueError("Input must be a positive integer")
-    return bytesToNumber(byte[4:])
+    pass
 
 
 def numberToMPI(n):
-    b = numberToByteArray(n)
-    ext = 0
-    #If the high-order bit is going to be set,
-    #add an extra byte of zeros
-    if (numBits(n) & 0x7)==0:
-        ext = 1
-    length = numBytes(n) + ext
-    b = bytearray(4+ext) + b
-    b[0] = (length >> 24) & 0xFF
-    b[1] = (length >> 16) & 0xFF
-    b[2] = (length >> 8) & 0xFF
-    b[3] = length & 0xFF
-    return bytes(b)
+    pass
 
 
 # **************************************************************************
@@ -269,26 +231,13 @@ numBytes = byte_length
 # **************************************************************************
 
 def getRandomNumber(low, high):
-    assert low < high
-    howManyBits = numBits(high)
-    howManyBytes = numBytes(high)
-    lastBits = howManyBits % 8
-    while 1:
-        bytes = getRandomBytes(howManyBytes)
-        if lastBits:
-            bytes[0] = bytes[0] % (1 << lastBits)
-        n = bytesToNumber(bytes)
-        if n >= low and n < high:
-            return n
+    pass
 
 def gcd(a,b):
-    a, b = max(a,b), min(a,b)
-    while b:
-        a, b = b, a % b
-    return a
+    pass
 
 def lcm(a, b):
-    return (a * b) // gcd(a, b)
+    pass
 
 # pylint: disable=invalid-name
 # disable pylint check as the (a, b) are part of the API
@@ -316,60 +265,23 @@ else:
 
 if gmpyLoaded or GMPY2_LOADED:
     def powMod(base, power, modulus):
-        base = mpz(base)
-        power = mpz(power)
-        modulus = mpz(modulus)
-        result = pow(base, power, modulus)
-        return compatLong(result)
+        pass
 else:
     powMod = pow
 
 
 def divceil(divident, divisor):
     """Integer division with rounding up"""
-    quot, r = divmod(divident, divisor)
-    return quot + int(bool(r))
+    pass
 
 
 #Pre-calculate a sieve of the ~100 primes < 1000:
 def makeSieve(n):
-    sieve = list(range(n))
-    for count in range(2, int(math.sqrt(n))+1):
-        if sieve[count] == 0:
-            continue
-        x = sieve[count] * 2
-        while x < len(sieve):
-            sieve[x] = 0
-            x += sieve[count]
-    sieve = [x for x in sieve[2:] if x]
-    return sieve
+    pass
 
 def isPrime(n, iterations=5, display=False, sieve=makeSieve(1000)):
     #Trial division with sieve
-    for x in sieve:
-        if x >= n: return True
-        if n % x == 0: return False
-    #Passed trial division, proceed to Rabin-Miller
-    #Rabin-Miller implemented per Ferguson & Schneier
-    #Compute s, t for Rabin-Miller
-    if display: print("*", end=' ')
-    s, t = n-1, 0
-    while s % 2 == 0:
-        s, t = s//2, t+1
-    #Repeat Rabin-Miller x times
-    a = 2 #Use 2 as a base for first iteration speedup, per HAC
-    for count in range(iterations):
-        v = powMod(a, s, n)
-        if v==1:
-            continue
-        i = 0
-        while v != n-1:
-            if i == t-1:
-                return False
-            else:
-                v, i = powMod(v, 2, n), i+1
-        a = getRandomNumber(2, n)
-    return True
+    pass
 
 
 def getRandomPrime(bits, display=False):
@@ -379,23 +291,7 @@ def getRandomPrime(bits, display=False):
     the number will be 'bits' bits long (i.e. generated number will be
     larger than `(2^(bits-1) * 3 ) / 2` but smaller than 2^bits.
     """
-    assert bits >= 10
-    #The 1.5 ensures the 2 MSBs are set
-    #Thus, when used for p,q in RSA, n will have its MSB set
-    #
-    #Since 30 is lcm(2,3,5), we'll set our test numbers to
-    #29 % 30 and keep them there
-    low = ((2 ** (bits-1)) * 3) // 2
-    high = 2 ** bits - 30
-    while True:
-        if display:
-            print(".", end=' ')
-        cand_p = getRandomNumber(low, high)
-        # make odd
-        if cand_p % 2 == 0:
-            cand_p += 1
-        if isPrime(cand_p, display=display):
-            return cand_p
+    pass
 
 
 #Unused at the moment...
@@ -405,26 +301,4 @@ def getRandomSafePrime(bits, display=False):
     Will generate a prime `bits` bits long (see getRandomPrime) such that
     the (p-1)/2 will also be prime.
     """
-    assert bits >= 10
-    #The 1.5 ensures the 2 MSBs are set
-    #Thus, when used for p,q in RSA, n will have its MSB set
-    #
-    #Since 30 is lcm(2,3,5), we'll set our test numbers to
-    #29 % 30 and keep them there
-    low = (2 ** (bits-2)) * 3//2
-    high = (2 ** (bits-1)) - 30
-    q = getRandomNumber(low, high)
-    q += 29 - (q % 30)
-    while 1:
-        if display: print(".", end=' ')
-        q += 30
-        if (q >= high):
-            q = getRandomNumber(low, high)
-            q += 29 - (q % 30)
-        #Ideas from Tom Wu's SRP code
-        #Do trial division on p and q before Rabin-Miller
-        if isPrime(q, 0, display=display):
-            p = (2 * q) + 1
-            if isPrime(p, display=display):
-                if isPrime(q, display=display):
-                    return p
+    pass

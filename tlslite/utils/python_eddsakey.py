@@ -43,22 +43,17 @@ class Python_EdDSAKey(EdDSAKey):
         return numBits(self.public_key.curve.order)
 
     def hasPrivateKey(self):
-        return bool(self.private_key)
+        pass
 
     def acceptsPassword(self):
-        return False
+        pass
 
     @staticmethod
     def generate(bits):
         raise NotImplementedError()
 
     def _hashAndSign(self, data):
-        return self.private_key.sign_deterministic(compatHMAC(data))
+        pass
 
     def _hashAndVerify(self, signature, data):
-        try:
-            return self.public_key.verify(compatHMAC(signature),
-                                          compatHMAC(data))
-        # https://github.com/warner/python-ecdsa/issues/114
-        except (BadSignatureError, UnexpectedDER, IndexError, AssertionError):
-            return False
+        pass

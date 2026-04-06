@@ -649,140 +649,42 @@ def paramStrength(param):
     :param param: prime or modulus
     :type param: int
     """
-    size = numBits(param)
-    if size < 512:
-        return 48
-    elif size < 768:
-        return 56
-    elif size < 816:
-        return 64
-    elif size < 1023:
-        return 72
-    elif size < 1535:
-        return 80  # NIST SP 800-57
-    elif size < 2047:
-        return 88  # rounded RFC 3526
-    elif size < 3071:
-        return 112  # NIST SP 800-57
-    elif size < 4095:
-        return 128  # NIST SP 800-57
-    elif size < 6144:
-        return 152  # rounded RFC 3526
-    elif size < 7679:
-        return 168  # rounded RFC 3526
-    elif size < 15359:
-        return 192  # NIST SP 800-57
-    else:
-        return 256  # NIST SP 800-57
+    pass
 
 
 def P_hash(mac_name, secret, seed, length):
     """Internal method for calculation the PRF in TLS."""
-    ret = bytearray(length)
-    seed = compatHMAC(seed)
-    A = seed
-    index = 0
-    mac = hmac.HMAC(compatHMAC(secret), digestmod=mac_name)
-    while index < length:
-        a_fun = mac.copy()
-        a_fun.update(A)
-        A = a_fun.digest()
-        out_fun = mac.copy()
-        out_fun.update(A)
-        out_fun.update(seed)
-        output = out_fun.digest()
-
-        how_many = min(length - index, len(output))
-        ret[index:index+how_many] = output[:how_many]
-        index += how_many
-    return ret
+    pass
 
 
 def PRF(secret, label, seed, length):
     #Split the secret into left and right halves
     # which may share a byte if len is odd
-    S1 = secret[ : int(math.ceil(len(secret)/2.0))]
-    S2 = secret[ int(math.floor(len(secret)/2.0)) : ]
-
-    #Run the left half through P_MD5 and the right half through P_SHA1
-    p_md5 = P_hash("md5", S1, label + seed, length)
-    p_sha1 = P_hash("sha1", S2, label + seed, length)
-
-    #XOR the output values and return the result
-    for x in range(length):
-        p_md5[x] ^= p_sha1[x]
-    return p_md5
+    pass
 
 def PRF_1_2(secret, label, seed, length):
     """Pseudo Random Function for TLS1.2 ciphers that use SHA256"""
-    return P_hash("sha256", secret, label + seed, length)
+    pass
 
 def PRF_1_2_SHA384(secret, label, seed, length):
     """Pseudo Random Function for TLS1.2 ciphers that use SHA384"""
-    return P_hash("sha384", secret, label + seed, length)
+    pass
 
 def PRF_SSL(secret, seed, length):
-    bytes = bytearray(length)
-    index = 0
-    for x in range(26):
-        A = bytearray([ord('A')+x] * (x+1)) # 'A', 'BB', 'CCC', etc..
-        input = secret + SHA1(A + secret + seed)
-        output = MD5(input)
-        for c in output:
-            if index >= length:
-                return bytes
-            bytes[index] = c
-            index += 1
-    return bytes
+    pass
 
 @deprecated_method("Please use calc_key function instead.")
 def calcExtendedMasterSecret(version, cipherSuite, premasterSecret,
                              handshakeHashes):
     """Derive Extended Master Secret from premaster and handshake msgs"""
-    assert version in ((3, 1), (3, 2), (3, 3))
-    if version in ((3, 1), (3, 2)):
-        masterSecret = PRF(premasterSecret, b"extended master secret",
-                           handshakeHashes.digest('md5') +
-                           handshakeHashes.digest('sha1'),
-                           48)
-    else:
-        if cipherSuite in CipherSuite.sha384PrfSuites:
-            masterSecret = PRF_1_2_SHA384(premasterSecret,
-                                          b"extended master secret",
-                                          handshakeHashes.digest('sha384'),
-                                          48)
-        else:
-            masterSecret = PRF_1_2(premasterSecret,
-                                   b"extended master secret",
-                                   handshakeHashes.digest('sha256'),
-                                   48)
-    return masterSecret
+    pass
 
 
 @deprecated_method("Please use calc_key function instead.")
 def calcMasterSecret(version, cipherSuite, premasterSecret, clientRandom,
                      serverRandom):
     """Derive Master Secret from premaster secret and random values"""
-    if version == (3,0):
-        masterSecret = PRF_SSL(premasterSecret,
-                            clientRandom + serverRandom, 48)
-    elif version in ((3,1), (3,2)):
-        masterSecret = PRF(premasterSecret, b"master secret",
-                            clientRandom + serverRandom, 48)
-    elif version == (3,3):
-        if cipherSuite in CipherSuite.sha384PrfSuites:
-            masterSecret = PRF_1_2_SHA384(premasterSecret,
-                                          b"master secret",
-                                          clientRandom + serverRandom,
-                                          48)
-        else:
-            masterSecret = PRF_1_2(premasterSecret,
-                                   b"master secret",
-                                   clientRandom + serverRandom,
-                                   48)
-    else:
-        raise AssertionError()
-    return masterSecret
+    pass
 
 @deprecated_method("Please use calc_key function instead.")
 def calcFinished(version, masterSecret, cipherSuite, handshakeHashes,
@@ -796,33 +698,7 @@ def calcFinished(version, masterSecret, cipherSuite, handshakeHashes,
     :param isClient: whether the calculation should be performed for message
         sent by client (True) or by server (False) side of connection
     """
-    assert version in ((3, 0), (3, 1), (3, 2), (3, 3))
-    if version == (3,0):
-        if isClient:
-            senderStr = b"\x43\x4C\x4E\x54"
-        else:
-            senderStr = b"\x53\x52\x56\x52"
-
-        verifyData = handshakeHashes.digestSSL(masterSecret, senderStr)
-    else:
-        if isClient:
-            label = b"client finished"
-        else:
-            label = b"server finished"
-
-        if version in ((3,1), (3,2)):
-            handshakeHash = handshakeHashes.digest()
-            verifyData = PRF(masterSecret, label, handshakeHash, 12)
-        else: # version == (3,3):
-            if cipherSuite in CipherSuite.sha384PrfSuites:
-                handshakeHash = handshakeHashes.digest('sha384')
-                verifyData = PRF_1_2_SHA384(masterSecret, label,
-                                            handshakeHash, 12)
-            else:
-                handshakeHash = handshakeHashes.digest('sha256')
-                verifyData = PRF_1_2(masterSecret, label, handshakeHash, 12)
-
-    return verifyData
+    pass
 
 def calc_key(version, secret, cipher_suite, label, handshake_hashes=None,
             client_random=None, server_random=None, output_length=None):
@@ -847,134 +723,40 @@ def calc_key(version, secret, cipher_suite, label, handshake_hashes=None,
         master secret or key expansion.
     :param int output_length: Number of bytes to output.
     """
-
-
-    # SSL3 calculations.
-    if version == (3, 0):
-        # Calculating Finished value, either for message sent
-        # by server or by client
-        if label == b"client finished":
-            senderStr = b"\x43\x4C\x4E\x54"
-            return handshake_hashes.digestSSL(secret, senderStr)
-        elif label == b"server finished":
-            senderStr = b"\x53\x52\x56\x52"
-            return handshake_hashes.digestSSL(secret, senderStr)
-        else:
-            assert label in [b"key expansion", b"master secret"]
-            func = PRF_SSL
-
-    # TLS1.0 or TLS1.1 calculations.
-    elif version in ((3, 1), (3, 2)):
-        func = PRF
-        # Seed needed for calculating extended master secret
-        if label == b"extended master secret":
-            seed = handshake_hashes.digest('md5') + \
-                   handshake_hashes.digest('sha1')
-        # Seed needed for calculating Finished value
-        elif label in [b"server finished", b"client finished"]:
-            seed = handshake_hashes.digest()
-        else:
-            assert label in [b"key expansion", b"master secret"]
-
-    # TLS1.2 calculations.
-    else:
-        assert version == (3, 3)
-        if cipher_suite in CipherSuite.sha384PrfSuites:
-            func = PRF_1_2_SHA384
-            # Seed needed for calculating Finished value or extended master
-            # secret
-            if label in [b"extended master secret", b"server finished",
-                    b"client finished"]:
-                seed = handshake_hashes.digest('sha384')
-            else:
-                assert label in [b"key expansion", b"master secret"]
-        else:
-            # Same as above, just using sha256
-            func = PRF_1_2
-            if label in [b"extended master secret", b"server finished",
-                    b"client finished"]:
-                seed = handshake_hashes.digest('sha256')
-            else:
-                assert label in [b"key expansion", b"master secret"]
-
-    # Seed needed for calculating key expansion or master secret
-    if label == b"key expansion":
-        seed = server_random + client_random
-    if label == b"master secret":
-        seed = client_random + server_random
-
-    if func == PRF_SSL:
-        return func(secret, seed, output_length)
-    return func(secret, label, seed, output_length)
+    pass
 
 def makeX(salt, username, password):
-    if len(username)>=256:
-        raise ValueError("username too long")
-    if len(salt)>=256:
-        raise ValueError("salt too long")
-    innerHashResult = SHA1(username + bytearray(b":") + password)
-    outerHashResult = SHA1(salt + innerHashResult)
-    return bytesToNumber(outerHashResult)
+    pass
 
 #This function is used by VerifierDB.makeVerifier
 def makeVerifier(username, password, bits):
-    bitsIndex = {1024:0, 1536:1, 2048:2, 3072:3, 4096:4, 6144:5, 8192:6}[bits]
-    g,N = goodGroupParameters[bitsIndex]
-    salt = getRandomBytes(16)
-    x = makeX(salt, username, password)
-    verifier = powMod(g, x, N)
-    return N, g, salt, verifier
+    pass
 
 def PAD(n, x):
-    nLength = len(numberToByteArray(n))
-    b = numberToByteArray(x)
-    if len(b) < nLength:
-        b = (b"\0" * (nLength-len(b))) + b
-    return b
+    pass
 
 def makeU(N, A, B):
-  return bytesToNumber(SHA1(PAD(N, A) + PAD(N, B)))
+  pass
 
 def makeK(N, g):
-  return bytesToNumber(SHA1(numberToByteArray(N) + PAD(N, g)))
+  pass
 
 def createHMAC(k, digestmod=hashlib.sha1):
-    h = hmac.HMAC(k, digestmod=digestmod)
-    if not hasattr(h, 'block_size'):
-        h.block_size = digestmod().block_size
-    assert h.block_size == digestmod().block_size
-    return h
+    pass
 
 def createMAC_SSL(k, digestmod=None):
-    mac = MAC_SSL()
-    mac.create(k, digestmod=digestmod)
-    return mac
+    pass
 
 
 class MAC_SSL(object):
     def create(self, k, digestmod=None):
-        self.digestmod = digestmod or hashlib.sha1
-        self.block_size = self.digestmod().block_size
-        # Repeat pad bytes 48 times for MD5; 40 times for other hash functions.
-        self.digest_size = 16 if (self.digestmod is hashlib.md5) else 20
-        repeat = 40 if self.digest_size == 20 else 48
-        opad = b"\x5C" * repeat
-        ipad = b"\x36" * repeat
-
-        self.ohash = self.digestmod(k + opad)
-        self.ihash = self.digestmod(k + ipad)
+        pass
 
     def update(self, m):
-        self.ihash.update(m)
+        pass
 
     def copy(self):
-        new = MAC_SSL()
-        new.ihash = self.ihash.copy()
-        new.ohash = self.ohash.copy()
-        new.digestmod = self.digestmod
-        new.digest_size = self.digest_size
-        new.block_size = self.block_size
-        return new
+        pass
 
     def digest(self):
         ohash2 = self.ohash.copy()

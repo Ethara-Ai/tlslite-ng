@@ -75,10 +75,7 @@ class ECDSAKey(object):
         :rtype: bytearray
         :returns: An ECDSA signature on the passed-in data.
         """
-        hAlg = hAlg.lower()
-        hashBytes = secureHash(bytearray(bytes), hAlg)
-        return self.sign(hashBytes, padding=rsaScheme, hashAlg=hAlg,
-                         saltLen=sLen)
+        pass
 
     def hashAndVerify(self, sigBytes, bytes, rsaScheme=None, hAlg='sha1',
                       sLen=None):
@@ -105,10 +102,7 @@ class ECDSAKey(object):
         :rtype: bool
         :returns: Whether the signature matches the passed-in data.
         """
-        hAlg = hAlg.lower()
-
-        hashBytes = secureHash(bytearray(bytes), hAlg)
-        return self.verify(sigBytes, hashBytes, rsaScheme, hAlg, sLen)
+        pass
 
     def sign(self, bytes, padding=None, hashAlg="sha1", saltLen=None):
         """Sign the passed-in bytes.
@@ -132,8 +126,7 @@ class ECDSAKey(object):
         :rtype: bytearray
         :returns: An ECDSA signature on the passed-in data.
         """
-        sigBytes = self._sign(bytes, hashAlg)
-        return sigBytes
+        pass
 
     def verify(self, sigBytes, bytes, padding=None, hashAlg=None,
                saltLen=None):
@@ -153,7 +146,7 @@ class ECDSAKey(object):
         :rtype: bool
         :returns: Whether the signature matches the passed-in data.
         """
-        return self._verify(sigBytes, bytes)
+        pass
 
     def acceptsPassword(self):
         """Return True if the write() method accepts a password for use

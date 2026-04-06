@@ -55,22 +55,14 @@ class Args:
     def __init__(self, argv):
         self.argv = argv
     def get(self, index):
-        if len(self.argv)<=index:
-            raise SyntaxError("Not enough arguments")
-        return self.argv[index]
+        pass
     def getLast(self, index):
-        if len(self.argv)>index+1:
-            raise SyntaxError("Too many arguments")
-        return self.get(index)
+        pass
 
 args = Args(sys.argv)
 
 def reformatDocString(s):
-    lines = s.splitlines()
-    newLines = []
-    for line in lines:
-        newLines.append("  " + line.strip())
-    return "\n".join(newLines)
+    pass
 
 try:
     if cmd == "help":
@@ -138,9 +130,7 @@ try:
 
         print("Verifier Database")
         def numBits(n):
-            if n==0:
-                return 0
-            return int(math.floor(math.log(n, 2))+1)
+            pass
         for username in db.keys():
             N, g, s, v = db[username]
             print(numBits(N), username)

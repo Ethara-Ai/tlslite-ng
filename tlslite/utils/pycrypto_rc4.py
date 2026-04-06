@@ -20,9 +20,7 @@ if pycryptoLoaded:
             self.context = Crypto.Cipher.ARC4.new(key)
 
         def encrypt(self, plaintext):
-            plaintext = bytes(plaintext)
-            return bytearray(self.context.encrypt(plaintext))
+            pass
 
         def decrypt(self, ciphertext):
-            ciphertext = bytes(ciphertext)
-            return bytearray(self.context.decrypt(ciphertext))
+            pass

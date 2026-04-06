@@ -129,8 +129,7 @@ class Keypair(object):
 
     def validate(self):
         """Sanity check the keypair."""
-        if not self.key or not self.certificates:
-            raise ValueError("Key or certificate missing in Keypair")
+        pass
 
 
 class VirtualHost(object):
@@ -170,14 +169,11 @@ class VirtualHost(object):
 
     def matches_hostname(self, hostname):
         """Checks if the virtual host can serve hostname"""
-        return hostname in self.hostnames
+        pass
 
     def validate(self):
         """Sanity check the settings"""
-        if not self.keys:
-            raise ValueError("Virtual host missing keys")
-        for i in self.keys:
-            i.validate()
+        pass
 
 
 class HandshakeSettings(object):
@@ -424,59 +420,11 @@ class HandshakeSettings(object):
 
     def _init_key_settings(self):
         """Create default variables for key-related settings."""
-        self.minKeySize = 1023
-        self.maxKeySize = 8193
-        self.rsaSigHashes = list(RSA_SIGNATURE_HASHES)
-        self.rsaSchemes = list(RSA_SCHEMES)
-        self.dsaSigHashes = list(DSA_SIGNATURE_HASHES)
-        self.virtual_hosts = []
-        # DH key settings
-        self.eccCurves = list(CURVE_NAMES)
-        self.dhParams = None
-        self.dhGroups = list(ALL_DH_GROUP_NAMES)
-        self.defaultCurve = "secp256r1"
-        if ML_KEM_AVAILABLE:
-            self.keyShares = ["x25519mlkem768"]
-        else:
-            self.keyShares = []
-        self.keyShares += ["secp256r1", "x25519"]
-        self.padding_cb = None
-        self.use_heartbeat_extension = True
-        self.heartbeat_response_callback = None
+        pass
 
     def _init_misc_extensions(self):
         """Default variables for assorted extensions."""
-        self.certificateTypes = list(CERTIFICATE_TYPES)
-        self.useExperimentalTackExtension = False
-        self.sendFallbackSCSV = False
-        self.useEncryptThenMAC = True
-        self.ecdsaSigHashes = list(ECDSA_SIGNATURE_HASHES)
-        self.more_sig_schemes = list(SIGNATURE_SCHEMES)
-        self.usePaddingExtension = True
-        self.useExtendedMasterSecret = True
-        self.requireExtendedMasterSecret = False
-        # PSKs
-        self.pskConfigs = []
-        self.psk_modes = list(PSK_MODES)
-        # session tickets
-        self.ticketKeys = []
-        self.ticketCipher = "aes256gcm"
-        self.ticketLifetime = 24 * 60 * 60
-        self.max_early_data = 2 ** 14 + 16  # full record + tag
-        # send two tickets so that client can quickly ramp up number of
-        # resumed connections (as tickets are single-use in TLS 1.3
-        self.ticket_count = 2
-        self.record_size_limit = 2**14 + 1  # TLS 1.3 includes content type
-        self.ec_point_formats = list(EC_POINT_FORMATS)
-
-        # Certificate compression
-        self.certificate_compression_send = list(ALL_COMPRESSION_ALGOS_SEND)
-        self.certificate_compression_receive = \
-            list(ALL_COMPRESSION_ALGOS_RECEIVE)
-
-        # TLS 1.3 RFC9345
-        self.dc_sig_algs = []
-        self.dc_valid_time = DC_VALID_TIME
+        pass
 
     def __init__(self):
         """Initialise default values for settings."""
@@ -493,363 +441,87 @@ class HandshakeSettings(object):
     @staticmethod
     def _sanityCheckKeySizes(other):
         """Check if key size limits are sane"""
-        if other.minKeySize < 512:
-            raise ValueError("minKeySize too small")
-        if other.minKeySize > 16384:
-            raise ValueError("minKeySize too large")
-        if other.maxKeySize < 512:
-            raise ValueError("maxKeySize too small")
-        if other.maxKeySize > 16384:
-            raise ValueError("maxKeySize too large")
-        if other.maxKeySize < other.minKeySize:
-            raise ValueError("maxKeySize smaller than minKeySize")
-        # check also keys of virtual hosts
-        for i in other.virtual_hosts:
-            i.validate()
+        pass
 
     @staticmethod
     def _not_matching(values, sieve):
         """Return list of items from values that are not in sieve."""
-        return [val for val in values if val not in sieve]
+        pass
 
     @staticmethod
     def _sanityCheckCipherSettings(other):
         """Check if specified cipher settings are known."""
-        not_matching = HandshakeSettings._not_matching
-        unknownCiph = not_matching(other.cipherNames, ALL_CIPHER_NAMES)
-        if unknownCiph:
-            raise ValueError("Unknown cipher name: {0}".format(unknownCiph))
-
-        unknownMac = not_matching(other.macNames, ALL_MAC_NAMES)
-        if unknownMac:
-            raise ValueError("Unknown MAC name: {0}".format(unknownMac))
-
-        unknownKex = not_matching(other.keyExchangeNames, KEY_EXCHANGE_NAMES)
-        if unknownKex:
-            raise ValueError("Unknown key exchange name: {0}"
-                             .format(unknownKex))
-
-        unknownImpl = not_matching(other.cipherImplementations,
-                                   CIPHER_IMPLEMENTATIONS)
-        if unknownImpl:
-            raise ValueError("Unknown cipher implementation: {0}"
-                             .format(unknownImpl))
+        pass
 
     @staticmethod
     def _sanityCheckECDHSettings(other):
         """Check ECDHE settings if they are sane."""
-        not_matching = HandshakeSettings._not_matching
-
-        unknownCurve = not_matching(other.eccCurves, ALL_CURVE_NAMES)
-        if unknownCurve:
-            raise ValueError("Unknown ECC Curve name: {0}"
-                             .format(unknownCurve))
-
-        if other.defaultCurve not in ALL_CURVE_NAMES:
-            raise ValueError("Unknown default ECC Curve name: {0}"
-                             .format(other.defaultCurve))
-
-        nonAdvertisedGroup = [val for val in other.keyShares
-                              if val not in other.eccCurves and
-                              val not in other.dhGroups]
-        if nonAdvertisedGroup:
-            raise ValueError("Key shares for not enabled groups specified: {0}"
-                             .format(nonAdvertisedGroup))
-
-        unknownSigHash = not_matching(other.ecdsaSigHashes,
-                                      ECDSA_SIGNATURE_HASHES)
-        if unknownSigHash:
-            raise ValueError("Unknown ECDSA signature hash: '{0}'".\
-                             format(unknownSigHash))
-
-        unknownSigHash = not_matching(other.more_sig_schemes,
-                                      SIGNATURE_SCHEMES)
-        if unknownSigHash:
-            raise ValueError("Unkonwn more_sig_schemes specified: '{0}'"
-                             .format(unknownSigHash))
-
-        unknownDHGroup = not_matching(other.dhGroups, ALL_DH_GROUP_NAMES)
-        if unknownDHGroup:
-            raise ValueError("Unknown FFDHE group name: '{0}'"
-                             .format(unknownDHGroup))
-
-        # TLS 1.3 limits the allowed groups (RFC 8446,ch. 4.2.7.)
-        if (3, 3) not in other.versions and (3, 4) in other.versions:
-            forbiddenGroup = HandshakeSettings._not_matching(other.eccCurves, TLS13_PERMITTED_GROUPS)
-            if forbiddenGroup:
-                raise ValueError("The following enabled groups are forbidden in TLS 1.3: {0}"
-                                 .format(forbiddenGroup))
+        pass
 
     @staticmethod
     def _sanityCheckDHSettings(other):
         """Check if (EC)DHE settings are sane."""
-        not_matching = HandshakeSettings._not_matching
-
-        HandshakeSettings._sanityCheckECDHSettings(other)
-
-        unknownKeyShare = [val for val in other.keyShares
-                           if val not in ALL_DH_GROUP_NAMES and
-                           val not in ALL_CURVE_NAMES]
-        if unknownKeyShare:
-            raise ValueError("Unknown key share: '{0}'"
-                             .format(unknownKeyShare))
-
-        if other.dhParams and (len(other.dhParams) != 2 or
-                               not isinstance(other.dhParams[0], int_types) or
-                               not isinstance(other.dhParams[1], int_types)):
-            raise ValueError("DH parameters need to be a tuple of integers")
+        pass
 
     @staticmethod
     def _sanityCheckPrimitivesNames(other):
         """Check if specified cryptographic primitive names are known"""
-        HandshakeSettings._sanityCheckCipherSettings(other)
-        HandshakeSettings._sanityCheckDHSettings(other)
-
-        not_matching = HandshakeSettings._not_matching
-
-        unknownType = not_matching(other.certificateTypes, CERTIFICATE_TYPES)
-        if unknownType:
-            raise ValueError("Unknown certificate type: {0}"
-                             .format(unknownType))
-
-        unknownSigHash = not_matching(other.rsaSigHashes,
-                                      ALL_RSA_SIGNATURE_HASHES)
-        if unknownSigHash:
-            raise ValueError("Unknown RSA signature hash: '{0}'"
-                             .format(unknownSigHash))
-
-        unknownRSAPad = not_matching(other.rsaSchemes, RSA_SCHEMES)
-        if unknownRSAPad:
-            raise ValueError("Unknown RSA padding mode: '{0}'"
-                             .format(unknownRSAPad))
-
-        unknownSigHash = not_matching(other.dsaSigHashes,
-                                      DSA_SIGNATURE_HASHES)
-        if unknownSigHash:
-            raise ValueError("Unknown DSA signature hash: '{0}'"
-                             .format(unknownSigHash))
-
-        if not other.rsaSigHashes and not other.ecdsaSigHashes and \
-                not other.dsaSigHashes and not other.more_sig_schemes and \
-                other.maxVersion >= (3, 3):
-            raise ValueError("TLS 1.2 requires signature algorithms to be set")
+        pass
 
     @staticmethod
     def _sanityCheckProtocolVersions(other):
         """Check if set protocol version are sane"""
-        if other.minVersion > other.maxVersion:
-            raise ValueError("Versions set incorrectly")
-        if other.minVersion not in KNOWN_VERSIONS:
-            raise ValueError("minVersion set incorrectly")
-        if other.maxVersion not in KNOWN_VERSIONS:
-            raise ValueError("maxVersion set incorrectly")
-
-        if other.maxVersion < (3, 4):
-            other.versions = [i for i in other.versions if i < (3, 4)]
+        pass
 
     @staticmethod
     def _sanityCheckEMSExtension(other):
         """Check if settings for EMS are sane."""
-        if other.useExtendedMasterSecret not in (True, False):
-            raise ValueError("useExtendedMasterSecret must be True or False")
-        if other.requireExtendedMasterSecret not in (True, False):
-            raise ValueError("requireExtendedMasterSecret must be True "
-                             "or False")
-        if other.requireExtendedMasterSecret and \
-                not other.useExtendedMasterSecret:
-            raise ValueError("requireExtendedMasterSecret requires "
-                             "useExtendedMasterSecret")
+        pass
 
     @staticmethod
     def _sanityCheckExtensions(other):
         """Check if set extension settings are sane"""
-        not_matching = HandshakeSettings._not_matching
-
-        if other.useEncryptThenMAC not in (True, False):
-            raise ValueError("useEncryptThenMAC can only be True or False")
-
-        if other.usePaddingExtension not in (True, False):
-            raise ValueError("usePaddingExtension must be True or False")
-
-        if other.use_heartbeat_extension not in (True, False):
-            raise ValueError("use_heartbeat_extension must be True or False")
-
-        if other.heartbeat_response_callback and not other.use_heartbeat_extension:
-            raise ValueError("heartbeat_response_callback requires "
-                             "use_heartbeat_extension")
-
-        if other.record_size_limit is not None and \
-                not 64 <= other.record_size_limit <= 2**14 + 1:
-            raise ValueError("record_size_limit cannot exceed 2**14+1 bytes")
-
-        bad_ec_ext = [ECPointFormat.toStr(rep) for rep in
-                      other.ec_point_formats if
-                      rep not in EC_POINT_FORMATS]
-        if bad_ec_ext:
-            raise ValueError("Unknown EC point format provided: "
-                             "{0}".format(bad_ec_ext))
-        if ECPointFormat.uncompressed not in other.ec_point_formats:
-            raise ValueError("Uncompressed EC point format is not provided")
-
-        if other.dc_sig_algs in DELEGETED_CREDENTIAL_FORBIDDEN_ALG:
-            raise ValueError("The usage of the algorithm is forbidden "
-                             "to use with delegated credentials")
-        if other.dc_valid_time > DC_VALID_TIME:
-            raise ValueError("Delegated credentials cannot be valid for more "
-                             "than 7 days.")
-
-        HandshakeSettings._sanityCheckEMSExtension(other)
-
-        if other.certificate_compression_send:
-            try:
-                unknownAlgos = not_matching(
-                    other.certificate_compression_send,
-                    ALL_COMPRESSION_ALGOS_SEND)
-            except TypeError:
-                raise ValueError("certificate_compression must be an iterable "
-                                 "of strings")
-
-            if unknownAlgos:
-                raise ValueError("Unknown compression algorithm: '{0}'"
-                                 .format(unknownAlgos))
-
-        if other.certificate_compression_receive:
-            try:
-                unknownAlgos = not_matching(
-                    other.certificate_compression_receive,
-                    ALL_COMPRESSION_ALGOS_RECEIVE)
-            except TypeError:
-                raise ValueError("certificate_compression must be an iterable "
-                                 "of strings")
-
-            if unknownAlgos:
-                raise ValueError("Unknown compression algorithm: '{0}'"
-                                 .format(unknownAlgos))
+        pass
 
     @staticmethod
     def _not_allowed_len(values, sieve):
         """Return True if length of any item in values is not in sieve."""
-        sieve = set(sieve)
-        return any(len(i) not in sieve for i in values)
+        pass
 
     @staticmethod
     def _sanityCheckPsks(other):
         """Check if the set PSKs are sane."""
-        if HandshakeSettings._not_allowed_len(other.pskConfigs, [2, 3]):
-            raise ValueError("pskConfigs items must be a 2 or 3-element"
-                             "tuples")
-
-        badHashes = [i[2] for i in other.pskConfigs if
-                     len(i) == 3 and i[2] not in set(['sha256', 'sha384'])]
-        if badHashes:
-            raise ValueError("pskConfigs include invalid hash specifications: "
-                             "{0}".format(badHashes))
-
-        bad_psk_modes = [i for i in other.psk_modes if
-                         i not in PSK_MODES]
-        if bad_psk_modes:
-            raise ValueError("psk_modes includes invalid key exchange modes: "
-                             "{0}".format(bad_psk_modes))
+        pass
 
     @staticmethod
     def _sanityCheckTicketSettings(other):
         """Check if the session ticket settings are sane."""
-        if other.ticketCipher not in TICKET_CIPHERS:
-            raise ValueError("Invalid cipher for session ticket encryption: "
-                             "{0}".format(other.ticketCipher))
-
-        if HandshakeSettings._not_allowed_len(other.ticketKeys, [16, 32]):
-            raise ValueError("Session ticket encryption keys must be 16 or 32"
-                             "bytes long")
-
-        if not 0 < other.ticketLifetime <= 7 * 24 * 60 * 60:
-            raise ValueError("Ticket lifetime must be a positive integer "
-                             "smaller or equal 604800 (7 days)")
-
-        # while not ticket setting per-se, it is related to session tickets
-        if not 0 < other.max_early_data <= 2**64:
-            raise ValueError("max_early_data must be between 0 and 2GiB")
-
-        if not 0 <= other.ticket_count < 2**16:
-            raise ValueError("Incorrect amount for number of new session "
-                             "tickets to send")
+        pass
 
     def _copy_cipher_settings(self, other):
         """Copy values related to cipher selection."""
-        other.cipherNames = self.cipherNames
-        other.macNames = self.macNames
-        other.keyExchangeNames = self.keyExchangeNames
-        other.cipherImplementations = self.cipherImplementations
-        other.minVersion = self.minVersion
-        other.maxVersion = self.maxVersion
-        other.versions = self.versions
+        pass
 
     def _copy_extension_settings(self, other):
         """Copy values of settings related to extensions."""
-        other.useExtendedMasterSecret = self.useExtendedMasterSecret
-        other.requireExtendedMasterSecret = self.requireExtendedMasterSecret
-        other.useExperimentalTackExtension = self.useExperimentalTackExtension
-        other.sendFallbackSCSV = self.sendFallbackSCSV
-        other.useEncryptThenMAC = self.useEncryptThenMAC
-        other.usePaddingExtension = self.usePaddingExtension
-        other.ec_point_formats = self.ec_point_formats
-        # session tickets
-        other.padding_cb = self.padding_cb
-        other.ticketKeys = self.ticketKeys
-        other.ticketCipher = self.ticketCipher
-        other.ticketLifetime = self.ticketLifetime
-        other.max_early_data = self.max_early_data
-        other.ticket_count = self.ticket_count
-        other.record_size_limit = self.record_size_limit
-        other.certificate_compression_send = self.certificate_compression_send
-        other.certificate_compression_receive = \
-            self.certificate_compression_receive
-        other.dc_sig_algs = self.dc_sig_algs
-        other.dc_valid_time = self.dc_valid_time
+        pass
 
     @staticmethod
     def _remove_all_matches(values, needle):
         """Remove all instances of needle from values."""
-        values[:] = (i for i in values if i != needle)
+        pass
 
     def _sanity_check_ciphers(self, other):
         """Remove unsupported ciphers in current configuration."""
-        if not cipherfactory.tripleDESPresent:
-            other.cipherNames = other.cipherNames[:]
-            self._remove_all_matches(other.cipherNames, "3des")
-
-        if not other.cipherNames:
-            raise ValueError("No supported ciphers")
+        pass
 
     def _sanity_check_implementations(self, other):
         """Remove all backends that are not loaded."""
-        if not cryptomath.m2cryptoLoaded:
-            self._remove_all_matches(other.cipherImplementations, "openssl")
-        if not cryptomath.pycryptoLoaded:
-            self._remove_all_matches(other.cipherImplementations, "pycrypto")
-
-        if not other.cipherImplementations:
-            raise ValueError("No supported cipher implementations")
+        pass
 
     def _copy_key_settings(self, other):
         """Copy key-related settings."""
-        other.minKeySize = self.minKeySize
-        other.maxKeySize = self.maxKeySize
-        other.certificateTypes = self.certificateTypes
-        other.rsaSigHashes = self.rsaSigHashes
-        other.rsaSchemes = self.rsaSchemes
-        other.dsaSigHashes = self.dsaSigHashes
-        other.ecdsaSigHashes = self.ecdsaSigHashes
-        other.more_sig_schemes = self.more_sig_schemes
-        other.virtual_hosts = self.virtual_hosts
-        # DH key params
-        other.eccCurves = self.eccCurves
-        other.dhParams = self.dhParams
-        other.dhGroups = self.dhGroups
-        other.defaultCurve = self.defaultCurve
-        other.keyShares = self.keyShares
-        other.use_heartbeat_extension = self.use_heartbeat_extension
-        other.heartbeat_response_callback = self.heartbeat_response_callback
+        pass
 
     def validate(self):
         """
@@ -860,46 +532,8 @@ class HandshakeSettings(object):
         :returns: a self-consistent copy of settings
         :raises ValueError: when settings are invalid, insecure or unsupported.
         """
-        other = HandshakeSettings()
-
-        self._copy_cipher_settings(other)
-        self._copy_extension_settings(other)
-        self._copy_key_settings(other)
-
-        other.pskConfigs = self.pskConfigs
-        other.psk_modes = self.psk_modes
-
-        if not other.certificateTypes:
-            raise ValueError("No supported certificate types")
-
-        self._sanityCheckKeySizes(other)
-
-        self._sanityCheckPrimitivesNames(other)
-
-        self._sanityCheckProtocolVersions(other)
-
-        self._sanityCheckExtensions(other)
-
-        if other.maxVersion < (3, 3):
-            # No sha-2 and AEAD pre TLS 1.2
-            other.macNames = [e for e in self.macNames if
-                              e == "sha" or e == "md5"]
-
-        self._sanityCheckPsks(other)
-
-        self._sanityCheckTicketSettings(other)
-
-        self._sanity_check_implementations(other)
-        self._sanity_check_ciphers(other)
-
-        return other
+        pass
 
     def getCertificateTypes(self):
         """Get list of certificate types as IDs"""
-        ret = []
-        for ct in self.certificateTypes:
-            if ct == "x509":
-                ret.append(CertificateType.x509)
-            else:
-                raise AssertionError()
-        return ret
+        pass

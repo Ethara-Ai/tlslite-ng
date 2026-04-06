@@ -91,12 +91,5 @@ class IMAP4_TLS(IMAP4, ClientHelper):
         This connection will be used by the routines:
         read, readline, send, shutdown.
         """
-        del timeout
-        self.host = host
-        self.port = port
-        self.sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-        self.sock.connect((host, port))
-        self.sock = TLSConnection(self.sock)
-        ClientHelper._handshake(self, self.sock)
-        self.file = self.sock.makefile('rb')
+        pass
     # pylint: enable=arguments-differ

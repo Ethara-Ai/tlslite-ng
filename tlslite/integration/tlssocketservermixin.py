@@ -51,10 +51,7 @@ class TLSSocketServerMixIn:
 
 
     def finish_request(self, sock, client_address):
-        tlsConnection = TLSConnection(sock)
-        if self.handshake(tlsConnection) == True:
-            self.RequestHandlerClass(tlsConnection, client_address, self)
-            tlsConnection.close()
+        pass
 
     #Implement this method to do some form of handshaking.  Return True
     #if the handshake finishes properly and the request is authorized.

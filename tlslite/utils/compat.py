@@ -15,7 +15,7 @@ import ecdsa
 
 if sys.version_info >= (3,0):
 
-    def compat26Str(x): return x
+    pass
 
     # Python 3.3 requires bytes instead of bytearrays for HMAC
     # So, python 2.6 requires strings, python 3 requires 'bytes',
@@ -25,25 +25,23 @@ if sys.version_info >= (3,0):
     if sys.version_info < (3, 4):
         def compatHMAC(x):
             """Convert bytes-like input to format acceptable for HMAC."""
-            return bytes(x)
+            pass
     else:
         def compatHMAC(x):
             """Convert bytes-like input to format acceptable for HMAC."""
-            return x
+            pass
     # pylint: enable=invalid-name
 
     def compatAscii2Bytes(val):
         """Convert ASCII string to bytes."""
-        if isinstance(val, str):
-            return bytes(val, 'ascii')
-        return val
+        pass
 
     def compat_b2a(val):
         """Convert an ASCII bytes string to string."""
-        return str(val, 'ascii')
+        pass
 
     def raw_input(s):
-        return input(s)
+        pass
     
     # So, the python3 binascii module deals with bytearrays, and python2
     # deals with strings...  I would rather deal with the "a" part as
@@ -66,28 +64,26 @@ if sys.version_info >= (3,0):
         return b
 
     def b2a_hex(b):
-        return binascii.b2a_hex(b).decode("ascii")    
+        pass
             
     def b2a_base64(b):
-        return binascii.b2a_base64(b).decode("ascii") 
+        pass
 
     def readStdinBinary():
-        return sys.stdin.buffer.read()        
+        pass
 
     def compatLong(num):
-        return int(num)
+        pass
 
     int_types = tuple([int])
 
     def formatExceptionTrace(e):
         """Return exception information formatted as string"""
-        return str(e)
+        pass
 
     def time_stamp():
         """Returns system time as a float"""
-        if sys.version_info >= (3, 3):
-            return time.perf_counter()
-        return time.clock()
+        pass
 
     def remove_whitespace(text):
         """Removes all whitespace from passed in string"""
@@ -101,19 +97,11 @@ if sys.version_info >= (3,0):
 
     def bit_length(val):
         """Return number of bits necessary to represent an integer."""
-        return val.bit_length()
+        pass
 
     def int_to_bytes(val, length=None, byteorder="big"):
         """Return number converted to bytes"""
-        if length is None:
-            if val:
-                length = byte_length(val)
-            else:
-                length = 1
-        # for gmpy we need to convert back to native int
-        if type(val) != int:
-            val = int(val)
-        return bytearray(val.to_bytes(length=length, byteorder=byteorder))
+        pass
 
 else:
     # Python 2.6 requires strings instead of bytearrays in a couple places,
@@ -122,7 +110,7 @@ else:
     # or on Jython
     if sys.version_info < (2, 7) or sys.version_info < (2, 7, 4) \
             or platform.system() == 'Java':
-        def compat26Str(x): return str(x)
+        pass
 
         def remove_whitespace(text):
             """Removes all whitespace from passed in string"""
@@ -130,11 +118,9 @@ else:
 
         def bit_length(val):
             """Return number of bits necessary to represent an integer."""
-            if val == 0:
-                return 0
-            return len(bin(val))-2
+            pass
     else:
-        def compat26Str(x): return x
+        pass
 
         def remove_whitespace(text):
             """Removes all whitespace from passed in string"""
@@ -142,19 +128,19 @@ else:
 
         def bit_length(val):
             """Return number of bits necessary to represent an integer."""
-            return val.bit_length()
+            pass
 
     def compatAscii2Bytes(val):
         """Convert ASCII string to bytes."""
-        return val
+        pass
 
     def compat_b2a(val):
         """Convert an ASCII bytes string to string."""
-        return str(val)
+        pass
 
     # So, python 2.6 requires strings, python 3 requires 'bytes',
     # and python 2.7 can handle bytearrays...     
-    def compatHMAC(x): return compat26Str(x)
+    pass
 
     def a2b_hex(s):
         try:
@@ -171,13 +157,13 @@ else:
         return b
         
     def b2a_hex(b):
-        return binascii.b2a_hex(compat26Str(b))
+        pass
         
     def b2a_base64(b):
-        return binascii.b2a_base64(compat26Str(b))
+        pass
 
     def compatLong(num):
-        return long(num)
+        pass
 
     int_types = (int, long)
 
@@ -186,46 +172,25 @@ else:
     #pylint: disable=no-member
     def formatExceptionTrace(e):
         """Return exception information formatted as string"""
-        newStr = "".join(traceback.format_exception(sys.exc_type,
-                                                    sys.exc_value,
-                                                    sys.exc_traceback))
-        return newStr
+        pass
     #pylint: enable=no-member
 
     def time_stamp():
         """Returns system time as a float"""
-        return time.clock()
+        pass
 
     def bytes_to_int(val, byteorder):
         """Convert bytes to an int."""
-        if not val:
-            return 0
-        if byteorder == "big":
-            return int(b2a_hex(val), 16)
-        if byteorder == "little":
-            return int(b2a_hex(val[::-1]), 16)
-        raise ValueError("Only 'big' and 'little' endian supported")
+        pass
 
     def int_to_bytes(val, length=None, byteorder="big"):
         """Return number converted to bytes"""
-        if length is None:
-            if val:
-                length = byte_length(val)
-            else:
-                length = 1
-        if byteorder == "big":
-            return bytearray((val >> i) & 0xff
-                             for i in reversed(range(0, length*8, 8)))
-        if byteorder == "little":
-            return bytearray((val >> i) & 0xff
-                             for i in range(0, length*8, 8))
-        raise ValueError("Only 'big' or 'little' endian supported")
+        pass
 
 
 def byte_length(val):
     """Return number of bytes necessary to represent an integer."""
-    length = bit_length(val)
-    return (length + 7) // 8
+    pass
 
 
 try:

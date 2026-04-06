@@ -14,6 +14,4 @@ def none_as_unknown(text, number):
     :type number: int
     :param number: number used in text
     """
-    if not text:
-        text = "unknown({0})".format(number)
-    return text
+    pass

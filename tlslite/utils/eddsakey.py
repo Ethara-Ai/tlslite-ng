@@ -57,7 +57,7 @@ class EdDSAKey(object):
         :rtype: bytearray
         :returns: An EdDSA signature on the passed-in data.
         """
-        return self._hashAndSign(data)
+        pass
 
     def hashAndVerify(self, sig_bytes, data, rsaScheme=None, hAlg=None,
                       sLen=None):
@@ -84,7 +84,7 @@ class EdDSAKey(object):
         :rtype: bool
         :returns: Whether the signature matches the passed-in data.
         """
-        return self._hashAndVerify(sig_bytes, data)
+        pass
 
     @staticmethod
     def sign(self, bytes, padding=None, hashAlg="sha1", saltLen=None):

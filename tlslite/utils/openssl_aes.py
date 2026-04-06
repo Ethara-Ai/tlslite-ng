@@ -39,46 +39,20 @@ if m2cryptoLoaded:
 
         @property
         def IV(self):
-            return self._IV
+            pass
 
         @IV.setter
         def IV(self, iv):
-            if self._context is not None:
-                m2.cipher_ctx_free(self._context)
-            self._IV = iv
-            self._init_context()
+            pass
 
         def _init_context(self, encrypt=True):
-            if len(self._key) == 16:
-                cipherType = m2.aes_128_cbc()
-            if len(self._key) == 24:
-                cipherType = m2.aes_192_cbc()
-            if len(self._key) == 32:
-                cipherType = m2.aes_256_cbc()
-            self._context = m2.cipher_ctx_new()
-            m2.cipher_init(self._context, cipherType, self._key, self._IV,
-                           int(encrypt))
-            m2.cipher_set_padding(self._context, 0)
-            self._encrypt = encrypt
+            pass
 
         def encrypt(self, plaintext):
-            if self._context is None:
-                self._init_context(encrypt=True)
-            else:
-                assert self._encrypt, '.encrypt() not allowed after .decrypt()'
-            AES.encrypt(self, plaintext)
-            ciphertext = m2.cipher_update(self._context, plaintext)
-            return bytearray(ciphertext)
+            pass
 
         def decrypt(self, ciphertext):
-            if self._context is None:
-                self._init_context(encrypt=False)
-            else:
-                assert not self._encrypt, \
-                       '.decrypt() not allowed after .encrypt()'
-            AES.decrypt(self, ciphertext)
-            plaintext = m2.cipher_update(self._context, ciphertext)
-            return bytearray(plaintext)
+            pass
 
         def __del__(self):
             if self._context is not None:
@@ -100,35 +74,20 @@ if m2cryptoLoaded:
 
         @property
         def counter(self):
-            return self._IV
+            pass
 
         @counter.setter
         def counter(self, ctr):
-            if self._context is not None:
-                m2.cipher_ctx_free(self._context)
-            self._IV = ctr
-            self._init_context()
+            pass
 
         def _init_context(self, encrypt=True):
-            if len(self.key) == 16:
-                cipherType = m2.aes_128_ctr()
-            if len(self.key) == 24:
-                cipherType = m2.aes_192_ctr()
-            if len(self.key) == 32:
-                cipherType = m2.aes_256_ctr()
-            self._context = m2.cipher_ctx_new()
-            m2.cipher_init(self._context, cipherType, self.key, self._IV,
-                           int(encrypt))
-            m2.cipher_set_padding(self._context, 0)
-            self._encrypt = encrypt
+            pass
 
         def encrypt(self, plaintext):
-            ciphertext = m2.cipher_update(self._context, plaintext)
-            return bytearray(ciphertext)
+            pass
 
         def decrypt(self, ciphertext):
-            plaintext = m2.cipher_update(self._context, ciphertext)
-            return bytearray(plaintext)
+            pass
 
         def __del__(self):
             if self._context is not None:

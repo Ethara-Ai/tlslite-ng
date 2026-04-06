@@ -31,55 +31,10 @@ class Python_AES(AES):
         self.IV = IV
 
     def encrypt(self, plaintext):
-        super(Python_AES, self).encrypt(plaintext)
-
-        plaintextBytes = bytearray(plaintext)
-        chainBytes = self.IV[:]
-
-        #CBC Mode: For each block...
-        for x in range(len(plaintextBytes)//16):
-
-            #XOR with the chaining block
-            blockBytes = plaintextBytes[x*16 : (x*16)+16]
-            for y in range(16):
-                blockBytes[y] ^= chainBytes[y]
-
-            #Encrypt it
-            encryptedBytes = self.rijndael.encrypt(blockBytes)
-
-            #Overwrite the input with the output
-            for y in range(16):
-                plaintextBytes[(x*16)+y] = encryptedBytes[y]
-
-            #Set the next chaining block
-            chainBytes = encryptedBytes
-
-        self.IV = chainBytes[:]
-        return plaintextBytes
+        pass
 
     def decrypt(self, ciphertext):
-        super(Python_AES, self).decrypt(ciphertext)
-
-        ciphertextBytes = ciphertext[:]
-        chainBytes = self.IV[:]
-
-        #CBC Mode: For each block...
-        for x in range(len(ciphertextBytes)//16):
-
-            #Decrypt it
-            blockBytes = ciphertextBytes[x*16 : (x*16)+16]
-            decryptedBytes = self.rijndael.decrypt(blockBytes)
-
-            #XOR with the chaining block and overwrite the input with output
-            for y in range(16):
-                decryptedBytes[y] ^= chainBytes[y]
-                ciphertextBytes[(x*16)+y] = decryptedBytes[y]
-
-            #Set the next chaining block
-            chainBytes = blockBytes
-
-        self.IV = chainBytes[:]
-        return ciphertextBytes
+        pass
 
 
 class Python_AES_CTR(AES):
@@ -92,28 +47,18 @@ class Python_AES_CTR(AES):
 
     @property
     def counter(self):
-        return self._counter
+        pass
 
     @counter.setter
     def counter(self, ctr):
-        self._counter = ctr
+        pass
 
     def _counter_update(self):
-        counter_int = bytesToNumber(self._counter) + 1
-        self._counter = numberToByteArray(counter_int, 16)
-        if self._counter_bytes > 0 and \
-                self._counter[-self._counter_bytes:] == \
-                bytearray(b'\xff' * self._counter_bytes):
-            raise OverflowError("CTR counter overflowed")
+        pass
 
     def encrypt(self, plaintext):
 
-        mask = bytearray()
-        while len(mask) < len(plaintext):
-            mask += self.rijndael.encrypt(self._counter)
-            self._counter_update()
-        inp_bytes = bytearray(i ^ j for i, j in zip(plaintext, mask))
-        return inp_bytes
+        pass
 
     def decrypt(self, ciphertext):
-        return self.encrypt(ciphertext)
+        pass

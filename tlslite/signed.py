@@ -17,38 +17,18 @@ class SignatureSettings(object):
         self.rsa_schemes = rsa_schemes or list(RSA_SCHEMES)
 
     def _copy_settings(self, other):
-        other.min_key_size = self.min_key_size
-        other.max_key_size = self.max_key_size
-        other.rsa_sig_hashes = self.rsa_sig_hashes
-        other.rsa_schemes = self.rsa_schemes
+        pass
 
     @staticmethod
     def _sanityCheckKeySizes(other):
-        if other.min_key_size < 512:
-            raise ValueError("min_key_size too small")
-        if other.min_key_size > 16384:
-            raise ValueError("min_key_size too large")
-        if other.max_key_size < 512:
-            raise ValueError("max_key_size too small")
-        if other.max_key_size > 16384:
-            raise ValueError("max_key_size too large")
-        if other.max_key_size < other.min_key_size:
-            raise ValueError("max_key_size smaller than min_key_size")
+        pass
 
     @staticmethod
     def _sanityCheckSignatureAlgs(other):
-        not_allowed = [alg for alg in other.rsa_sig_hashes
-                       if alg not in ALL_RSA_SIGNATURE_HASHES]
-        if len(not_allowed) > 0:
-            raise ValueError("Following signature algorithms are not allowed: "
-                             "{0}".format(", ".join(not_allowed)))
+        pass
 
     def validate(self):
-        other = SignatureSettings()
-        self._copy_settings(other)
-        self._sanityCheckKeySizes(other)
-        self._sanityCheckSignatureAlgs(other)
-        return other
+        pass
 
 
 class SignedObject(object):
@@ -68,20 +48,4 @@ class SignedObject(object):
 
     def verify_signature(self, publicKey, settings=None):
         """ Verify signature in a reponse"""
-        offset = 0
-        settings = settings or SignatureSettings()
-
-        # workaround as some signature encodings could be zero left-padded
-        if (self.signature[0] == 0 and
-                numBytes(publicKey.n) + 1 == len(self.signature)):
-            offset = 1
-
-        alg = self._hash_algs_OIDs[tuple(self.signature_alg)]
-        if alg not in settings.rsa_sig_hashes:
-            raise ValueError("Invalid signature algorithm: {0}".format(alg))
-        verified = publicKey.hashAndVerify(self.signature[offset:],
-                                           self.tbs_data, hAlg=alg)
-        if not verified:
-            raise ValueError("Signature could not be verified for {0}"
-                             .format(alg))
-        return True
+        pass

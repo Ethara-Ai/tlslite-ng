@@ -40,11 +40,7 @@ class TLSEnum(object):
     @classmethod
     def _recursiveVars(cls, klass):
         """Call vars recursively on base classes"""
-        fields = dict()
-        for basecls in klass.__bases__:
-            fields.update(cls._recursiveVars(basecls))
-        fields.update(dict(vars(klass)))
-        return fields
+        pass
 
     @classmethod
     def toRepr(cls, value, blacklist=None):
@@ -53,23 +49,12 @@ class TLSEnum(object):
 
         name if found, None otherwise
         """
-        fields = cls._recursiveVars(cls)
-        if blacklist is None:
-            blacklist = []
-        return next((key for key, val in fields.items() \
-                    if key not in ('__weakref__', '__dict__', '__doc__',
-                                   '__module__') and \
-                       key not in blacklist and \
-                        val == value), None)
+        pass
 
     @classmethod
     def toStr(cls, value, blacklist=None):
         """Convert numeric type to human-readable string if possible"""
-        ret = cls.toRepr(value, blacklist)
-        if ret is not None:
-            return ret
-        else:
-            return '{0}'.format(value)
+        pass
 
 
 class CertificateType(TLSEnum):
@@ -147,10 +132,7 @@ class ContentType(TLSEnum):
     @classmethod
     def toRepr(cls, value, blacklist=None):
         """Convert numeric type to name representation"""
-        if blacklist is None:
-            blacklist = []
-        blacklist.append('all')
-        return super(ContentType, cls).toRepr(value, blacklist)
+        pass
 
 
 class ExtensionType(TLSEnum):
@@ -266,12 +248,7 @@ class SignatureScheme(TLSEnum):
     @classmethod
     def toRepr(cls, value, blacklist=None):
         """Convert numeric type to name representation"""
-        if blacklist is None:
-            blacklist = []
-        blacklist += ['getKeyType', 'getPadding', 'getHash',
-                      'rsa_pss_sha256', 'rsa_pss_sha384', 'rsa_pss_sha512']
-
-        return super(SignatureScheme, cls).toRepr(value, blacklist)
+        pass
 
     @staticmethod
     def getKeyType(scheme):
@@ -280,53 +257,17 @@ class SignatureScheme(TLSEnum):
 
         E.g. for "rsa_pkcs1_sha1" it returns "rsa"
         """
-        if scheme in ("ed25519", "ed448"):
-            return "eddsa"
-        if "mldsa" in scheme:
-            return "mldsa"
-        try:
-            getattr(SignatureScheme, scheme)
-        except AttributeError:
-            raise ValueError("\"{0}\" scheme is unknown".format(scheme))
-        vals = scheme.split('_', 4)
-        return vals[0]
+        pass
 
     @staticmethod
     def getPadding(scheme):
         """Return the name of padding scheme used in signature scheme."""
-        try:
-            getattr(SignatureScheme, scheme)
-        except AttributeError:
-            raise ValueError("\"{0}\" scheme is unknown".format(scheme))
-        vals = scheme.split('_', 4)
-        assert len(vals) in (3, 4)
-        if len(vals) == 3:
-            kType, padding, _ = vals
-        else:
-            kType, padding, _, _ = vals
-        assert kType == 'rsa'
-        return padding
+        pass
 
     @staticmethod
     def getHash(scheme):
         """Return the name of hash used in signature scheme."""
-        # there is no explicit hash in the EDDSA, see RFC 8422
-        if scheme in ("ed25519", "ed448", "mldsa44", "mldsa65", "mldsa87"):
-            return "intrinsic"
-        try:
-            getattr(SignatureScheme, scheme)
-        except AttributeError:
-            raise ValueError("\"{0}\" scheme is unknown".format(scheme))
-        vals = scheme.split('_', 4)
-        assert len(vals) in (2, 3, 4)
-        if len(vals) == 2:
-            kType, hName = vals
-        elif len(vals) == 3:
-            kType, _, hName = vals
-        else:
-            kType, _, _, hName = vals
-        assert kType in ('rsa', 'ecdsa', 'dsa')
-        return hName
+        pass
 
 
 # set of TLS 1.3 specific schemes for Brainpool curves
@@ -471,10 +412,7 @@ class GroupName(TLSEnum):
     @classmethod
     def toRepr(cls, value, blacklist=None):
         """Convert numeric type to name representation"""
-        if blacklist is None:
-            blacklist = []
-        blacklist += ['all', 'allEC', 'allFF']
-        return super(GroupName, cls).toRepr(value, blacklist)
+        pass
 
 
 # groups forbidden by RFC 8446 section B.3.1.4
@@ -498,10 +436,7 @@ class ECPointFormat(TLSEnum):
     @classmethod
     def toRepr(cls, value, blacklist=None):
         """Convert numeric type to name representation."""
-        if blacklist is None:
-            blacklist = []
-        blacklist.append('all')
-        return super(ECPointFormat, cls).toRepr(value, blacklist)
+        pass
 
 
 class ECCurveType(TLSEnum):
@@ -1310,132 +1245,28 @@ class CipherSuite:
     @staticmethod
     def filterForVersion(suites, minVersion, maxVersion):
         """Return a copy of suites without ciphers incompatible with version"""
-        includeSuites = set([])
-        if (3, 0) <= minVersion <= (3, 3):
-            includeSuites.update(CipherSuite.ssl3Suites)
-        if maxVersion >= (3, 3) and minVersion <= (3, 3):
-            includeSuites.update(CipherSuite.tls12Suites)
-        if maxVersion > (3, 3):
-            includeSuites.update(CipherSuite.tls13Suites)
-        return [s for s in suites if s in includeSuites]
+        pass
 
     @staticmethod
     def filter_for_certificate(suites, cert_chain):
         """Return a copy of suites without ciphers incompatible with the cert.
         """
-        includeSuites = set([])
-        includeSuites.update(CipherSuite.tls13Suites)
-        if cert_chain:
-            if cert_chain.x509List[0].certAlg in ("rsa", "rsa-pss"):
-                includeSuites.update(CipherSuite.certAllSuites)
-            if cert_chain.x509List[0].certAlg == "rsa-pss":
-                # suites in which RSA encryption is used can't be used with
-                # rsa-pss
-                includeSuites.symmetric_difference_update(
-                    CipherSuite.certSuites)
-            if cert_chain.x509List[0].certAlg in ("ecdsa", "Ed25519", "Ed448"):
-                includeSuites.update(CipherSuite.ecdheEcdsaSuites)
-            if cert_chain.x509List[0].certAlg == "dsa":
-                includeSuites.update(CipherSuite.dheDsaSuites)
-        else:
-            includeSuites.update(CipherSuite.srpSuites)
-            includeSuites.update(CipherSuite.anonSuites)
-            includeSuites.update(CipherSuite.ecdhAnonSuites)
-        return [s for s in suites if s in includeSuites]
+        pass
 
     @staticmethod
     def filter_for_prfs(suites, prfs):
         """Return a copy of suites without ciphers incompatible with the
         specified prfs (sha256 or sha384)"""
-        includeSuites = set()
-        prfs = set(prfs)
-        if None in prfs:
-            prfs.update(["sha256"])
-            prfs.remove(None)
-        assert len(prfs) <= 2, prfs
-
-        if "sha256" in prfs:
-            includeSuites.update(CipherSuite.sha256PrfSuites)
-        if "sha384" in prfs:
-            includeSuites.update(CipherSuite.sha384PrfSuites)
-        return [s for s in suites if s in includeSuites]
+        pass
 
     @staticmethod
     def _filterSuites(suites, settings, version=None):
-        if version is None:
-            version = settings.maxVersion
-        macNames = settings.macNames
-        cipherNames = settings.cipherNames
-        keyExchangeNames = settings.keyExchangeNames
-        macSuites = []
-        if "sha" in macNames:
-            macSuites += CipherSuite.shaSuites
-        if "sha256" in macNames and version >= (3, 3):
-            macSuites += CipherSuite.sha256Suites
-        if "sha384" in macNames and version >= (3, 3):
-            macSuites += CipherSuite.sha384Suites
-        if "md5" in macNames:
-            macSuites += CipherSuite.md5Suites
-        if "aead" in macNames and version >= (3, 3):
-            macSuites += CipherSuite.aeadSuites
-
-        cipherSuites = []
-        if "chacha20-poly1305" in cipherNames and version >= (3, 3):
-            cipherSuites += CipherSuite.chacha20Suites
-        if "chacha20-poly1305_draft00" in cipherNames and version >= (3, 3):
-            cipherSuites += CipherSuite.chacha20draft00Suites
-        if "aes128gcm" in cipherNames and version >= (3, 3):
-            cipherSuites += CipherSuite.aes128GcmSuites
-        if "aes256gcm" in cipherNames and version >= (3, 3):
-            cipherSuites += CipherSuite.aes256GcmSuites
-        if "aes128ccm" in cipherNames and version >= (3, 3):
-            cipherSuites += CipherSuite.aes128CcmSuites
-        if "aes128ccm_8" in cipherNames and version >= (3, 3):
-            cipherSuites += CipherSuite.aes128Ccm_8Suites
-        if "aes256ccm" in cipherNames and version >= (3, 3):
-            cipherSuites += CipherSuite.aes256CcmSuites
-        if "aes256ccm_8" in cipherNames and version >= (3, 3):
-            cipherSuites += CipherSuite.aes256Ccm_8Suites
-        if "aes128" in cipherNames:
-            cipherSuites += CipherSuite.aes128Suites
-        if "aes256" in cipherNames:
-            cipherSuites += CipherSuite.aes256Suites
-        if "3des" in cipherNames:
-            cipherSuites += CipherSuite.tripleDESSuites
-        if "rc4" in cipherNames:
-            cipherSuites += CipherSuite.rc4Suites
-        if "null" in cipherNames:
-            cipherSuites += CipherSuite.nullSuites
-
-        keyExchangeSuites = []
-        if version >= (3, 4):
-            keyExchangeSuites += CipherSuite.tls13Suites
-        if "rsa" in keyExchangeNames:
-            keyExchangeSuites += CipherSuite.certSuites
-        if "dhe_rsa" in keyExchangeNames:
-            keyExchangeSuites += CipherSuite.dheCertSuites
-        if "dhe_dsa" in keyExchangeNames:
-            keyExchangeSuites += CipherSuite.dheDsaSuites
-        if "ecdhe_rsa" in keyExchangeNames:
-            keyExchangeSuites += CipherSuite.ecdheCertSuites
-        if "ecdhe_ecdsa" in keyExchangeNames:
-            keyExchangeSuites += CipherSuite.ecdheEcdsaSuites
-        if "srp_sha" in keyExchangeNames:
-            keyExchangeSuites += CipherSuite.srpSuites
-        if "srp_sha_rsa" in keyExchangeNames:
-            keyExchangeSuites += CipherSuite.srpCertSuites
-        if "dh_anon" in keyExchangeNames:
-            keyExchangeSuites += CipherSuite.anonSuites
-        if "ecdh_anon" in keyExchangeNames:
-            keyExchangeSuites += CipherSuite.ecdhAnonSuites
-
-        return [s for s in suites if s in macSuites and
-                s in cipherSuites and s in keyExchangeSuites]
+        pass
 
     @classmethod
     def getTLS13Suites(cls, settings, version=None):
         """Return cipher suites that are TLS 1.3 specific."""
-        return cls._filterSuites(CipherSuite.tls13Suites, settings, version)
+        pass
 
     #: SRP key exchange, no certificate base authentication
     srpSuites = []
@@ -1446,7 +1277,7 @@ class CipherSuite:
     @classmethod
     def getSrpSuites(cls, settings, version=None):
         """Return SRP cipher suites matching settings"""
-        return cls._filterSuites(CipherSuite.srpSuites, settings, version)
+        pass
 
     #: SRP key exchange, RSA authentication
     srpCertSuites = []
@@ -1457,7 +1288,7 @@ class CipherSuite:
     @classmethod
     def getSrpCertSuites(cls, settings, version=None):
         """Return SRP cipher suites that use server certificates"""
-        return cls._filterSuites(CipherSuite.srpCertSuites, settings, version)
+        pass
 
     #: SRP key exchange, DSA authentication
     srpDsaSuites = []
@@ -1468,7 +1299,7 @@ class CipherSuite:
     @classmethod
     def getSrpDsaSuites(cls, settings, version=None):
         """Return SRP DSA cipher suites that use server certificates"""
-        return cls._filterSuites(CipherSuite.srpCertSuites, settings, version)
+        pass
 
     #: All that use SRP key exchange
     srpAllSuites = srpSuites + srpCertSuites
@@ -1476,7 +1307,7 @@ class CipherSuite:
     @classmethod
     def getSrpAllSuites(cls, settings, version=None):
         """Return all SRP cipher suites matching settings"""
-        return cls._filterSuites(CipherSuite.srpAllSuites, settings, version)
+        pass
 
     #: RSA key exchange, RSA authentication
     certSuites = []
@@ -1500,7 +1331,7 @@ class CipherSuite:
     @classmethod
     def getCertSuites(cls, settings, version=None):
         """Return ciphers with RSA authentication matching settings"""
-        return cls._filterSuites(CipherSuite.certSuites, settings, version)
+        pass
 
     #: FFDHE key exchange, RSA authentication
     dheCertSuites = []
@@ -1521,7 +1352,7 @@ class CipherSuite:
     @classmethod
     def getDheCertSuites(cls, settings, version=None):
         """Provide authenticated DHE ciphersuites matching settings"""
-        return cls._filterSuites(CipherSuite.dheCertSuites, settings, version)
+        pass
 
     #: ECDHE key exchange, RSA authentication
     ecdheCertSuites = []
@@ -1540,7 +1371,7 @@ class CipherSuite:
     @classmethod
     def getEcdheCertSuites(cls, settings, version=None):
         """Provide authenticated ECDHE ciphersuites matching settings"""
-        return cls._filterSuites(CipherSuite.ecdheCertSuites, settings, version)
+        pass
 
     #: RSA authentication
     certAllSuites = srpCertSuites + certSuites + dheCertSuites + ecdheCertSuites
@@ -1566,8 +1397,7 @@ class CipherSuite:
     @classmethod
     def getEcdsaSuites(cls, settings, version=None):
         """Provide ECDSA authenticated ciphersuites matching settings"""
-        return cls._filterSuites(CipherSuite.ecdheEcdsaSuites,
-                                 settings, version)
+        pass
 
     #: DHE key exchange, DSA authentication
     dheDsaSuites = []
@@ -1582,8 +1412,7 @@ class CipherSuite:
     @classmethod
     def getDheDsaSuites(cls, settings, version=None):
         """Provide DSA authenticated ciphersuites matching settings"""
-        return cls._filterSuites(CipherSuite.dheDsaSuites,
-                                 settings, version)
+        pass
 
     #: anon FFDHE key exchange
     anonSuites = []
@@ -1599,7 +1428,7 @@ class CipherSuite:
     @classmethod
     def getAnonSuites(cls, settings, version=None):
         """Provide anonymous DH ciphersuites matching settings"""
-        return cls._filterSuites(CipherSuite.anonSuites, settings, version)
+        pass
 
     dhAllSuites = dheCertSuites + anonSuites + dheDsaSuites
 
@@ -1614,7 +1443,7 @@ class CipherSuite:
     @classmethod
     def getEcdhAnonSuites(cls, settings, version=None):
         """Provide anonymous ECDH ciphersuites matching settings"""
-        return cls._filterSuites(CipherSuite.ecdhAnonSuites, settings, version)
+        pass
 
     #: all ciphersuites which use ephemeral ECDH key exchange
     ecdhAllSuites = ecdheEcdsaSuites + ecdheCertSuites + ecdhAnonSuites
@@ -1622,48 +1451,12 @@ class CipherSuite:
     @staticmethod
     def canonicalCipherName(ciphersuite):
         """Return the canonical name of the cipher whose number is provided."""
-        if ciphersuite in CipherSuite.aes128GcmSuites:
-            return "aes128gcm"
-        elif ciphersuite in CipherSuite.aes256GcmSuites:
-            return "aes256gcm"
-        elif ciphersuite in CipherSuite.aes128Ccm_8Suites:
-            return "aes128ccm_8"
-        elif ciphersuite in CipherSuite.aes128CcmSuites:
-            return "aes128ccm"
-        elif ciphersuite in CipherSuite.aes256CcmSuites:
-            return "aes256ccm"
-        elif ciphersuite in CipherSuite.aes256Ccm_8Suites:
-            return "aes256ccm_8"
-        elif ciphersuite in CipherSuite.aes128Suites:
-            return "aes128"
-        elif ciphersuite in CipherSuite.aes256Suites:
-            return "aes256"
-        elif ciphersuite in CipherSuite.rc4Suites:
-            return "rc4"
-        elif ciphersuite in CipherSuite.tripleDESSuites:
-            return "3des"
-        elif ciphersuite in CipherSuite.nullSuites:
-            return "null"
-        elif ciphersuite in CipherSuite.chacha20draft00Suites:
-            return "chacha20-poly1305_draft00"
-        elif ciphersuite in CipherSuite.chacha20Suites:
-            return "chacha20-poly1305"
-        else:
-            return None
+        pass
 
     @staticmethod
     def canonicalMacName(ciphersuite):
         """Return the canonical name of the MAC whose number is provided."""
-        if ciphersuite in CipherSuite.sha384Suites:
-            return "sha384"
-        elif ciphersuite in CipherSuite.sha256Suites:
-            return "sha256"
-        elif ciphersuite in CipherSuite.shaSuites:
-            return "sha"
-        elif ciphersuite in CipherSuite.md5Suites:
-            return "md5"
-        else:
-            return None
+        pass
 
 
 # The following faults are induced as part of testing.  The faultAlerts

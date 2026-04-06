@@ -127,37 +127,7 @@ class ClientHelper(object):
     @staticmethod
     def _isIP(address):
         """Return True if the address is an IPv4 address"""
-        if not address:
-            return False
-        vals = address.split('.')
-        if len(vals) != 4:
-            return False
-        for i in vals:
-            if not i.isdigit():
-                return False
-            j = int(i)
-            if not 0 <= j <= 255:
-                return False
-        return True
+        pass
 
     def _handshake(self, tlsConnection):
-        if self.username and self.password:
-            tlsConnection.handshakeClientSRP(username=self.username,
-                                             password=self.password,
-                                             checker=self.checker,
-                                             settings=self.settings,
-                                             session=self.tlsSession,
-                                             serverName=self.serverName)
-        elif self.anon:
-            tlsConnection.handshakeClientAnonymous(session=self.tlsSession,
-                                                   settings=self.settings,
-                                                   checker=self.checker,
-                                                   serverName=self.serverName)
-        else:
-            tlsConnection.handshakeClientCert(certChain=self.certChain,
-                                              privateKey=self.privateKey,
-                                              checker=self.checker,
-                                              settings=self.settings,
-                                              session=self.tlsSession,
-                                              serverName=self.serverName)
-        self.tlsSession = tlsConnection.session
+        pass

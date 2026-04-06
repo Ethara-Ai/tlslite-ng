@@ -17,47 +17,7 @@ class Transform:
 
     @staticmethod
     def transformDictionaryWord(dst, idx, word, length, transform):
-        prefix = kTransforms[transform].prefix
-        suffix = kTransforms[transform].suffix
-        t = kTransforms[transform].transform
-        skip = t < (0 if kOmitFirst1 else (t - (kOmitFirst1 - 1)))
-        start_idx = idx
-        if skip > length:
-            skip = length
-
-        prefix_pos = 0
-        while prefix_pos < len(prefix):
-            dst[idx] = prefix[prefix_pos]
-            idx += 1
-            prefix_pos += 1
-
-        word += skip
-        length -= skip
-
-        if t <= kOmitLast9:
-            length -= t
-
-        for i in range(0, length):
-            dst[idx] = BrotliDictionary.dictionary[word + i]
-            idx += 1
-
-        uppercase = idx - length
-
-        if t == kUppercaseFirst:
-            _to_upper_case(dst, uppercase)
-        elif t == kUppercaseAll:
-            while length > 0:
-                step = _to_upper_case(dst, uppercase)
-                uppercase += step
-                length -= step
-
-        suffix_pos = 0
-        while suffix_pos < len(suffix):
-            dst[idx] = suffix[suffix_pos]
-            idx += 1
-            suffix_pos += 1
-
-        return idx - start_idx
+        pass
 
 
 kIdentity = 0
@@ -214,12 +174,4 @@ def _to_upper_case(p, i):
     Overly simplified model of uppercase in utf-8, but what RFC7932 specifies
     to use
     """
-    if p[i] < 0xc0:
-        if 97 <= p[i] <= 122:
-            p[i] ^= 32
-        return 1
-    if p[i] < 0xe0:
-        p[i + 1] ^= 32
-        return 2
-    p[i + 2] ^= 5
-    return 3
+    pass

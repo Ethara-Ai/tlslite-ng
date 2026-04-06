@@ -32,40 +32,15 @@ if pycryptoLoaded:
             return getattr(self.rsa, name)
 
         def hasPrivateKey(self):
-            return self.rsa.has_private()
+            pass
 
         def _rawPrivateKeyOp(self, message):
-            try:
-                return self.rsa.decrypt((compatLong(message),))
-            except ValueError as e:
-                print("rsa: {0!r}".format(self.rsa), file=sys.stderr)
-                values = []
-                for name in ["n", "e", "d", "p", "q", "dP", "dQ", "qInv"]:
-                    values.append("{0}: {1}".format(name,
-                                                    getattr(self, name, None)))
-                print(", ".join(values), file=sys.stderr)
-                print("message: {0}".format(message), file=sys.stderr)
-                raise
+            pass
 
 
         def _rawPublicKeyOp(self, ciphertext):
-            try:
-                return self.rsa.encrypt(compatLong(ciphertext), None)[0]
-            except ValueError as e:
-                print("rsa: {0!r}".format(self.rsa), file=sys.stderr)
-                values = []
-                for name in ["n", "e", "d", "p", "q", "dP", "dQ", "qInv"]:
-                    values.append("{0}: {1}".format(name,
-                                                    getattr(self, name, None)))
-                print(", ".join(values), file=sys.stderr)
-                print("ciphertext: {0}".format(ciphertext), file=sys.stderr)
-                raise
+            pass
 
         @staticmethod
         def generate(bits, key_type="rsa"):
-            key = PyCrypto_RSAKey()
-            def f(numBytes):
-                return bytes(getRandomBytes(numBytes))
-            key.rsa = RSA.generate(bits, f)
-            key.key_type = key_type
-            return key
+            pass

@@ -22,7 +22,7 @@ if m2cryptoLoaded:
             m2.rc4_free(self.rc4)
 
         def encrypt(self, plaintext):
-            return bytearray(m2.rc4_update(self.rc4, plaintext))
+            pass
 
         def decrypt(self, ciphertext):
-            return bytearray(self.encrypt(ciphertext))
+            pass

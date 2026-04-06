@@ -66,15 +66,4 @@ class SMTP_TLS(SMTP):
             the ciphersuites, certificate types, and SSL/TLS versions
             offered by the client.
         """
-        (resp, reply) = self.docmd("STARTTLS")
-        if resp == 220:
-            helper = ClientHelper(
-                     username, password, 
-                     certChain, privateKey,
-                     checker,
-                     settings)
-            conn = TLSConnection(self.sock)
-            helper._handshake(conn)
-            self.sock = conn
-            self.file = conn.makefile('rb')
-        return (resp, reply)
+        pass

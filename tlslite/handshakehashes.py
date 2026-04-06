@@ -32,14 +32,7 @@ class HandshakeHashes(object):
 
         :param bytearray data: serialized TLS handshake message
         """
-        text = compat26Str(data)
-        self._handshakeMD5.update(text)
-        self._handshakeSHA.update(text)
-        self._handshakeSHA224.update(text)
-        self._handshakeSHA256.update(text)
-        self._handshakeSHA384.update(text)
-        self._handshakeSHA512.update(text)
-        self._handshake_buffer += text
+        pass
 
     def digest(self, digest=None):
         """
@@ -77,22 +70,7 @@ class HandshakeHashes(object):
         :param bytearray masterSecret: value of the master secret
         :param bytearray label: label to include in the calculation
         """
-        #pylint: disable=maybe-no-member
-        imacMD5 = self._handshakeMD5.copy()
-        imacSHA = self._handshakeSHA.copy()
-        #pylint: enable=maybe-no-member
-
-        # the below difference in input for MD5 and SHA-1 is why we can't reuse
-        # digest() method
-        imacMD5.update(compatHMAC(label + masterSecret + bytearray([0x36]*48)))
-        imacSHA.update(compatHMAC(label + masterSecret + bytearray([0x36]*40)))
-
-        md5Bytes = MD5(masterSecret + bytearray([0x5c]*48) + \
-                         bytearray(imacMD5.digest()))
-        shaBytes = SHA1(masterSecret + bytearray([0x5c]*40) + \
-                         bytearray(imacSHA.digest()))
-
-        return md5Bytes + shaBytes
+        pass
 
     #pylint: disable=protected-access, maybe-no-member
     def copy(self):
@@ -104,12 +82,4 @@ class HandshakeHashes(object):
 
         :rtype: HandshakeHashes
         """
-        other = HandshakeHashes()
-        other._handshakeMD5 = self._handshakeMD5.copy()
-        other._handshakeSHA = self._handshakeSHA.copy()
-        other._handshakeSHA224 = self._handshakeSHA224.copy()
-        other._handshakeSHA256 = self._handshakeSHA256.copy()
-        other._handshakeSHA384 = self._handshakeSHA384.copy()
-        other._handshakeSHA512 = self._handshakeSHA512.copy()
-        other._handshake_buffer = bytearray(self._handshake_buffer)
-        return other
+        pass

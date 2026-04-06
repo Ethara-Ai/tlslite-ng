@@ -26,8 +26,7 @@ class BrotliBitReader:
 
     def reset(self):
         """Reset an initialized BrotliBitReader to start of input buffer"""
-        self.pos_ = 0
-        self.bit_pos_ = 0
+        pass
 
     def read_bits(self, n_bits, bits_to_skip=None):
         """
@@ -46,39 +45,11 @@ class BrotliBitReader:
         Returns: the next n_bits from the buffer as a little-endian integer,
             0 if n_bits is None or 0
         """
-        val = 0
-        if bits_to_skip is None:
-            bits_to_skip = n_bits
-        if n_bits:
-            bytes_shift = 0
-            buf_pos = self.pos_
-            bit_pos_when_done = n_bits + self.bit_pos_
-            while bytes_shift < bit_pos_when_done:
-                if buf_pos >= self.buf_len_:
-                    # if hit end of buffer, this simulates zero padding after
-                    # end, which is correct
-                    break
-                val |= self.buf_[buf_pos] << bytes_shift
-                bytes_shift += 8
-                buf_pos += 1
-            val = (val >> self.bit_pos_) & self.kBitMask[n_bits]
-        if bits_to_skip:
-            next_in_bits = self.bit_pos_ + bits_to_skip
-            self.bit_pos_ = next_in_bits & 7
-            self.pos_ += next_in_bits >> 3
-        return val
+        pass
 
     def copy_bytes(self, dest_buffer, dest_pos, n_bytes):
         """
         Copy bytes from input buffer. This will first skip to next byte
         boundary if not already on one
         """
-        if self.bit_pos_ != 0:
-            self.bit_pos_ = 0
-            self.pos_ += 1
-        # call with n_bytes == 0 to just skip to next byte boundary
-        if n_bytes > 0:
-            new_pos = self.pos_ + n_bytes
-            memoryview(dest_buffer)[dest_pos:dest_pos+n_bytes] = \
-                self.buf_[self.pos_:new_pos]
-            self.pos_ = new_pos
+        pass

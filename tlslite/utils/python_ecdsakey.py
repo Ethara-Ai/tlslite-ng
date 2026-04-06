@@ -62,34 +62,20 @@ class Python_ECDSAKey(ECDSAKey):
         return numBits(self.public_key.curve.order)
 
     def hasPrivateKey(self):
-        return bool(self.private_key)
+        pass
 
     def acceptsPassword(self):
-        return False
+        pass
 
     @staticmethod
     def generate(bits):
         raise NotImplementedError()
 
     def _sign(self, data, hAlg):
-        func = getattr(tlshashlib, hAlg)
-
-        return self.private_key.\
-            sign_digest_deterministic(compatHMAC(data),
-                                      hashfunc=func,
-                                      sigencode=sigencode_der)
+        pass
 
     def _hashAndSign(self, data, hAlg):
-        return self.private_key.sign_deterministic(compatHMAC(data),
-                                                   hash=getattr(tlshashlib,
-                                                                hAlg),
-                                                   sigencode=sigencode_der)
+        pass
 
     def _verify(self, signature, hash_bytes):
-        try:
-            return self.public_key.verify_digest(compatHMAC(signature),
-                                                 compatHMAC(hash_bytes),
-                                                 sigdecode_der)
-        # https://github.com/warner/python-ecdsa/issues/114
-        except (BadSignatureError, UnexpectedDER, IndexError, AssertionError):
-            return False
+        pass

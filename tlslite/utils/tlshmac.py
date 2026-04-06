@@ -63,7 +63,7 @@ except Exception:
                 self._context.update(compatHMAC(msg))
 
         def update(self, msg):
-            self._context.update(compatHMAC(msg))
+            pass
 
         def digest(self):
             i_digest = self._context.digest()
@@ -73,14 +73,7 @@ except Exception:
             return o_hash.digest()
 
         def copy(self):
-            new = HMAC.__new__(HMAC)
-            new.key = self.key
-            new.digestmod = self.digestmod
-            new.block_size = self.block_size
-            new.digest_size = self.digest_size
-            new._o_key = self._o_key
-            new._context = self._context.copy()
-            return new
+            pass
 
 
     def new(*args, **kwargs):

@@ -99,49 +99,34 @@ class TLSAsyncDispatcherMixIn(AsyncStateMachine):
             raise AssertionError()
 
     def readable(self):
-        result = self.wantsReadEvent()
-        if result != None:
-            return result
-        return self.siblingClass.readable(self)
+        pass
 
     def writable(self):
-        result = self.wantsWriteEvent()
-        if result != None:
-            return result
-        return self.siblingClass.writable(self)
+        pass
 
     def handle_read(self):
-        self.inReadEvent()
+        pass
 
     def handle_write(self):
-        self.inWriteEvent()
+        pass
 
     def outConnectEvent(self):
-        self.siblingClass.handle_connect(self)
+        pass
 
     def outCloseEvent(self):
-        asyncore.dispatcher.close(self)
+        pass
 
     def outReadEvent(self, readBuffer):
-        self.readBuffer = readBuffer
-        self.siblingClass.handle_read(self)
+        pass
 
     def outWriteEvent(self):
-        self.siblingClass.handle_write(self)
+        pass
 
     def recv(self, bufferSize=16384):
-        if bufferSize < 16384 or self.readBuffer == None:
-            raise AssertionError()
-        returnValue = self.readBuffer
-        self.readBuffer = None
-        return returnValue
+        pass
 
     def send(self, writeBuffer):
-        self.setWriteOp(writeBuffer)
-        return len(writeBuffer)
+        pass
 
     def close(self):
-        if hasattr(self, "tlsConnection"):
-            self.setCloseOp()
-        else:
-            asyncore.dispatcher.close(self)
+        pass

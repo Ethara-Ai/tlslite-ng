@@ -38,7 +38,7 @@ class MLDSAKey(object):
         :rtype: bytearray
         :returns: An ML-DSA signature on the passed-in data.
         """
-        return self._hashAndSign(data)
+        pass
 
     def hashAndVerify(self, sig_bytes, data, rsaScheme=None, hAlg=None,
                       sLen=None):
@@ -65,7 +65,7 @@ class MLDSAKey(object):
         :rtype: bool
         :returns: Whether the signature matches the passed-in data.
         """
-        return self._hashAndVerify(sig_bytes, data)
+        pass
 
 
     @staticmethod

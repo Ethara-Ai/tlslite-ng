@@ -51,24 +51,7 @@ class _baseDes(object):
         Only accept byte strings or ascii unicode values.
         Otherwise there is no way to correctly decode the data into bytes.
         """
-
-        if PY_VER < (3, ):
-            if isinstance(data, unicode):
-                raise ValueError("Only bytes, bytearray or memoryview "
-                                 "objects of them should be passed, "
-                                 "not Unicode strings")
-        else:
-            if isinstance(data, str):
-                warnings.warn("Only bytes, bytearray or memoryview "
-                              "objects of them should be passed",
-                              DeprecationWarning,
-                              stacklevel=3)
-                # Only accept ascii unicode values.
-                try:
-                    return data.encode('ascii')
-                except UnicodeEncodeError:
-                    raise ValueError("The Unicode string shouldn't be passed")
-        return data
+        pass
 
 #############################################
 #                   DES                     #
@@ -214,165 +197,34 @@ class Des(_baseDes):
 
     def set_key(self, key):
         """Set the crypting key for this object. Must be 8 bytes."""
-
-        self.key = key
-        self.__create_sub_keys()
+        pass
 
     def __string_to_bitlist(self, data):
         """Turn the string data into a list of bits (1, 0)'s."""
-
-        if PY_VER < (3, ):
-            # Turn the strings into integers. Python 3 uses a bytes
-            # class, which already has this behaviour
-            if not isinstance(data, bytearray):
-                data = [ord(c) for c in data]
-        len_data = len(data) * 8
-        result = [0] * len_data
-        pos = 0
-        for ch in data:
-            i = 7
-            while i >= 0:
-                if ch & (1 << i) != 0:
-                    result[pos] = 1
-                else:
-                    result[pos] = 0
-                pos += 1
-                i -= 1
-        return result
+        pass
 
     def __bitlist_to_string(self, data):
         """Turn the data as list of bits into a string."""
-
-        result = []
-        pos = 0
-        c = 0
-        while pos < len(data):
-            c += data[pos] << (7 - (pos % 8))
-            if (pos % 8) == 7:
-                result.append(c)
-                c = 0
-            pos += 1
-
-        if PY_VER < (3, ):
-            return ''.join([chr(c) for c in result])
-        else:
-            return bytes(result)
+        pass
 
     def __permutate(self, table, block):
         """Permutate this block with the specified table."""
-        return [block[x] for x in table]
+        pass
 
     def __create_sub_keys(self):
         """Transform the secret key for data processing.
 
         Create the 16 subkeys k[1] to k[16] from the given key.
         """
-        key = self.__permutate(Des.__pc1,
-                               self.__string_to_bitlist(self.key))
-        # Split into Left and Right sections
-        self._l = key[:28]
-        self._r = key[28:]
-        for i in range(16):
-            # Perform circular left shifts
-            for _ in range(Des.__left_rotations[i]):
-                self._l.append(self._l[0])
-                del self._l[0]
-                self._r.append(self._r[0])
-                del self._r[0]
-
-            # Create one of the 16 subkeys through pc2 permutation
-            self._kn[i] = self.__permutate(Des.__pc2, self._l + self._r)
+        pass
 
     def __des_crypt(self, block, crypt_type):
         """Crypt the block of data through DES bit-manipulation."""
-
-        block = self.__permutate(Des.__ip, block)
-        self._l = block[:32]
-        self._r = block[32:]
-
-        # Encryption starts from _kn[1] through to _kn[16]
-        if crypt_type == Des.ENCRYPT:
-            iteration = 0
-            iteration_adjustment = 1
-        # Decryption starts from _kn[16] down to _kn[1]
-        else:
-            iteration = 15
-            iteration_adjustment = -1
-
-        for _ in range(16):
-            # Make a copy of _r[i-1], this will later become _l[i]
-            temp_r = self._r[:]
-
-            # Permutate _r[i - 1] to start creating _r[i]
-            self._r = self.__permutate(Des.__expansion_table, self._r)
-
-            # Exclusive or _r[i - 1] with k[i], create b[1] to b[8] whilst here
-            self._r = [x ^ y for x, y in zip(self._r, self._kn[iteration])]
-            b = [self._r[:6], self._r[6:12], self._r[12:18], self._r[18:24],
-                 self._r[24:30], self._r[30:36], self._r[36:42], self._r[42:]]
-
-            # Permutate b[1] to b[8] using the S-Boxes
-            bn = [0] * 32
-            pos = 0
-            for j in range(8):
-                # Work out the offsets
-                m = (b[j][0] << 1) + b[j][5]
-                n = (b[j][1] << 3) + (b[j][2] << 2) + (b[j][3] << 1) + b[j][4]
-
-                # Find the permutation value
-                v = Des.__sbox[j][(m << 4) + n]
-
-                # Turn value into bits, add it to result: bn
-                bn[pos] = (v & 8) >> 3
-                bn[pos + 1] = (v & 4) >> 2
-                bn[pos + 2] = (v & 2) >> 1
-                bn[pos + 3] = v & 1
-
-                pos += 4
-
-            # Permutate the concatination of b[1] to b[8] (bn)
-            self._r = self.__permutate(Des.__p, bn)
-
-            # Xor with _l[i - 1]
-            self._r = [x ^ y for x, y in zip(self._r, self._l)]
-            self._l = temp_r
-
-            iteration += iteration_adjustment
-
-        # Final permutation of _r[16]_l[16]
-        self._final = self.__permutate(Des.__fp, self._r + self._l)
-        return self._final
+        pass
 
     def crypt(self, data, crypt_type):
         """Crypt the data in blocks, running it through des_crypt()."""
-
-        iv = self.__string_to_bitlist(self.iv)
-
-        # Split the data into blocks, crypting each one seperately
-        i = 0
-        result = []
-        while i < len(data):
-            # Test code for caching encryption results
-            block = self.__string_to_bitlist(data[i:i+8])
-
-            # Xor with iv if using CBC mode
-            if crypt_type == Des.ENCRYPT:
-                block = [x ^ y for x, y in zip(block, iv)]
-
-            processed_block = self.__des_crypt(block, crypt_type)
-
-            if crypt_type == Des.DECRYPT:
-                processed_block = [x ^ y for x, y in zip(processed_block, iv)]
-                iv = block
-            else:
-                iv = processed_block
-
-            # Add the resulting crypted block to our list
-            result.append(self.__bitlist_to_string(processed_block))
-            i += 8
-
-        # Return the full crypted string
-        return b''.join(result)
+        pass
 
 #############################################
 #               Triple DES                  #
@@ -429,31 +281,7 @@ class Python_TripleDES(_baseDes):
         The data must be a multiple of 8 bytes and will be encrypted
         with the already specified key.
         """
-
-        ENCRYPT = Des.ENCRYPT
-        DECRYPT = Des.DECRYPT
-
-        if not data:
-            return bytearray(b'')
-
-        data = self._guard_against_unicode(data)
-        if len(data) % self.block_size:
-            raise ValueError("Invalid data length, must be a multiple "
-                             "of {0} bytes".format(self.block_size))
-
-        i = 0
-        result = []
-        while i < len(data):
-            block = self.__key1.crypt(data[i:i+8], ENCRYPT)
-            block = self.__key2.crypt(block, DECRYPT)
-            block = self.__key3.crypt(block, ENCRYPT)
-            self.__key1.iv = block
-            self.__key2.iv = block
-            self.__key3.iv = block
-            result.append(block)
-            i += 8
-
-        return bytearray(b''.join(result))
+        pass
 
     def decrypt(self, data):
         """Decrypt data and return bytes.
@@ -463,29 +291,4 @@ class Python_TripleDES(_baseDes):
         The data must be a multiple of 8 bytes and will be decrypted
         with the already specified key.
         """
-        ENCRYPT = Des.ENCRYPT
-        DECRYPT = Des.DECRYPT
-
-        if not data:
-            return bytearray(b'')
-
-        data = self._guard_against_unicode(data)
-        if len(data) % self.block_size:
-            raise ValueError("Invalid data length, must be a multiple "
-                             "of {0} bytes".format(self.block_size))
-
-        i = 0
-        result = []
-        while i < len(data):
-            iv = data[i:i+8]
-            block = self.__key3.crypt(iv, DECRYPT)
-            block = self.__key2.crypt(block, ENCRYPT)
-            block = self.__key1.crypt(block, DECRYPT)
-            self.__key1.iv = iv
-            self.__key2.iv = iv
-            self.__key3.iv = iv
-            result.append(block)
-            i += 8
-        data = b''.join(result)
-
-        return bytearray(data)
+        pass
